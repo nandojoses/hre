@@ -19,24 +19,24 @@ dripedge:{...YT_A,de:609,a:996,t:"Drip edge en el eave y en el rake",p:[
   [728,"Él puso primero el ice & water y luego metió el drip edge por debajo. Dice que al revés sale mejor. ¿Cuál es nuestro orden en el eave?",["Primero drip edge, después ice & water","Primero shingles, después drip edge","En el eave no va drip edge"],"Así no hay que levantar el ice & water, que ya está pegado."],
   [746,"¿Cuánto monta una pieza de drip edge sobre la otra?",["Entre 1 y 1½ pulgadas","Nada, solo se tocan","Un pie"],"Si solo se tocan, el metal se mueve con el calor y queda un hueco."],
   [860,"¿Cada cuánto clava el drip edge?",["Cada 12 pulgadas, más o menos","Cada 5 pies","Solo en las puntas"],"Si queda suelto, el viento lo levanta."]]},
-starter:{...YT_A,de:996,a:1341,t:"Starter: goma hacia afuera y juntas alternadas",p:[
+starter:{...YT_A,de:996,a:1341,t:"Starter: goma hacia afuera y quiebres alternados",p:[
   [1096,"¿Hacia dónde va la tira de goma del starter?",["Hacia la orilla del techo","Hacia el ridge","Hacia abajo, contra la madera"],"Esa goma pega el primer shingle en la orilla, donde el viento empuja más."],
-  [1258,"¿Por qué cortó el primer starter?",["Para que su junta no caiga donde cae la junta del shingle","Para gastar menos clavos","Porque venía roto"],"Es la misma regla que repetimos en Highest Roofing. Si las juntas coinciden, el agua pasa derecho."],
+  [1258,"¿Por qué cortó el primer starter?",["Para que el quiebre no caiga donde cae el quiebre del shingle","Para gastar menos clavos","Porque venía roto"],"Es la misma regla que repetimos en Highest Roofing. Si los quiebres coinciden, el agua pasa derecho."],
   [1336,"¿Por qué lado se corta un shingle con navaja?",["Por atrás, donde no hay granos","Por el frente","Da igual"],"Por atrás corta fácil y la navaja dura más."]]},
 shingles:{...YT_A,de:1341,a:1792,t:"Primeras filas, exposure y dónde va el clavo",p:[
   [1504,"¿Qué es el exposure?",["La parte del shingle que queda a la vista","El sol que recibe el techo","El largo del clavo"],"En el TAMKO Heritage son 5⅝ pulgadas. Otra marca puede ser distinta."],
   [1556,"¿Por qué clava sobre la raya del common bond?",["Porque ahí el clavo agarra las dos capas del shingle","Porque se ve más bonito","Porque ahí es más blando"],"Más arriba agarra una sola capa. Más abajo queda a la vista."],
-  [1772,"Levantó un shingle para revisar. ¿Qué no debe ver en la junta?",["Un clavo","La raya de pintura","La fila de abajo"],"Un clavo en la junta es una gotera. El agua entra por la junta y encuentra el hoyo."]]},
+  [1772,"Levantó un shingle para revisar. ¿Qué no debe ver en el quiebre?",["Un clavo","La raya de pintura","La fila de abajo"],"Un clavo en el quiebre es una gotera. El agua entra por el quiebre y encuentra el hoyo."]]},
 linea:{...YT_A,de:2112,a:2408,t:"Chalk line: cómo se corrige una fila torcida",p:[
   [2171,"¿Cómo revisa si las filas van derechas?",["Mido desde el ridge en tres puntos: las dos puntas y el centro","Miro desde la calle al final","Cuento los shingles"],"Si las tres medidas no son casi iguales, la fila se está torciendo."],
   [2394,"La fila ya va torcida un cuarto de pulgada. ¿Qué hace?",["Marco una chalk line y corrijo poco a poco en las siguientes filas","La corrijo toda en una sola fila","Sigo igual"],"Si lo corrige de golpe, se nota desde la calle."]]},
 rapido:{...YT_A,de:2734,a:3042,t:"Trabajo en equipo: tender y clavar rápido",p:[
   [2801,"Él tiende los shingles boca abajo, uno sobre otro. ¿Por qué?",["Para que no se peguen con el calor y sea fácil agarrarlos","Para que no se mojen","Para contarlos"],"Con sol fuerte la goma se activa y los shingles se pegan entre ellos."],
-  [2854,"Después del primer clavo deja unas 13 pulgadas sin clavar. ¿Por qué?",["Porque ahí va a caer la junta de la fila de arriba","Para ahorrar clavos","Porque la pistola no llega"],"Todo clavo debe quedar tapado por un shingle completo, nunca debajo de una junta."],
+  [2854,"Después del primer clavo deja unas 13 pulgadas sin clavar. ¿Por qué?",["Porque ahí va a caer el quiebre de la fila de arriba","Para ahorrar clavos","Porque la pistola no llega"],"Todo clavo debe quedar tapado por un shingle completo, nunca debajo de un quiebre."],
   [3037,"¿Cómo ayuda más un ayudante aquí?",["Tiende los shingles adelante para que el instalador solo clave","Se sienta hasta que lo llamen","Clava en el otro lado sin avisar"],"Él dice que con un ayudante así el techo sale en la mitad del tiempo. Ese ayudante es usted."]]},
 ridge:{...YT_A,de:3054,a:3904,t:"El corte del ridge, el vent y los caps",p:[
   [3078,"¿Por qué se deja un hueco abierto en el ridge?",["Para que salga el aire caliente del ático","Para ahorrar madera","Para amarrar la cuerda"],"El aire entra por el soffit y sale por el ridge. Si tapa el hueco, el calor y la humedad dañan el techo."],
-  [3328,"Los caps empiezan de un lado del techo. ¿Cómo decide cuál?",["Que el viento más común pase por encima de las juntas","Del lado de la calle","Del lado de la escalera"],"Si el viento pega contra la junta, levanta el cap."],
+  [3328,"Los caps empiezan de un lado del techo. ¿Cómo decide cuál?",["Que el viento más común pase por encima de los quiebres","Del lado de la calle","Del lado de la escalera"],"Si el viento pega contra el quiebre, levanta el cap."],
   [3641,"¿Qué hace antes de clavar el ridge vent?",["Corto el underlayment que tapa el hueco","Lleno el hueco con caulk","Pongo otra capa de underlayment"],"Si el hueco queda tapado, el vent no sirve."],
   [3743,"¿Por qué clava este vent con martillo y no con pistola?",["Porque la pistola puede atravesar el plástico","Porque hace menos ruido","Porque los clavos son de otro color"],"Use también los clavos largos que vienen con el vent, si el fabricante los pide."]]},
 boot:{...YT_A,de:2409,a:2716,t:"Cómo se instala un pipe boot",p:[
