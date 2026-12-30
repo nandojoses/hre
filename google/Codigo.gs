@@ -2,12 +2,14 @@
  *  Instalación: ver INSTALAR.md. Función que se corre una vez: configurar
  *  Solo puede usar esta hoja, ninguna otra:
  *  @OnlyCurrentDoc */
+/* Números que manda la página: 1 a 10 = lecciones, 11 a 13 = especialidad del puesto, 14 y 15 = metal, 21 a 25 = horas de lunes a viernes, 26 = horas del día de metal */
+const SEMANA_ = ['Lunes','Martes','Miércoles','Jueves','Viernes'], METAL_ = 'Metal';
 const HOJAS = {
-  t: ['Trabajadores', ['Código','Nombre','Puesto','Activo','Empezó','Última actividad','Días aprobados'].concat(diez_('Día '))],
-  f: ['Firmas', ['Código','Nombre'].concat(diez_('Firma día '), ['Llega a tiempo y listo','Sigue seguridad solo','Carga y trabaja en techo','Cuida la casa','Sigue instrucciones','Notas'])],
-  a: ['Actividad', ['Fecha','Nombre','Día','Qué pasó','Detalle']],
-  r: ['Respuestas', ['Código','Fecha','Nombre','Día','Respuesta','Buena señal','Señal de alerta','Calificación (1 a 5)','Notas']],
-  d: ['Datos', ['Código','Día','JSON']],
+  t: ['Trabajadores', ['Código','Nombre','Puesto','Activo','Empezó','Última actividad','Lecciones aprobadas'].concat(diez_('Lección '), ['Especialidad'], SEMANA_.map(d => d + ' (horas)'), ['Total de 40 horas', 'Metal 1', 'Metal 2', 'Metal (horas)'])],
+  f: ['Firmas', ['Código','Nombre'].concat(diez_('Firma lección '), ['Firma especialidad', 'Firma metal', 'Llega a tiempo y listo','Sigue seguridad solo','Carga y trabaja en techo','Cuida la casa','Sigue instrucciones','Notas'])],
+  a: ['Actividad', ['Fecha','Nombre','Lección o día','Qué pasó','Detalle']],
+  r: ['Respuestas', ['Código','Fecha','Nombre','Lección','Respuesta','Buena señal','Señal de alerta','Calificación (1 a 5)','Notas']],
+  d: ['Datos', ['Código','Número','JSON']],
   j: ['Ajustes', ['Ajuste','Valor']]
 };
 /* Qué escuchar en cada respuesta abierta: [buena señal, señal de alerta] */
@@ -32,6 +34,10 @@ const GUIA_ = {
   "Lonas en plantas y aire acondicionado, plywood debajo del trailer, escaleras lejos de cables, muebles movidos con permiso y aviso al cliente para cubrir el ático.",
   "Solo habla de poner el trailer en la entrada."
  ],
+ "13": [
+  "Dice qué contó el cliente, dónde estaba la falla, qué cambió, cómo lo probó y que tomó fotos.",
+  "Solo dice que arregló la gotera, o no explica cómo lo comprobó."
+ ],
  "10": [
   "Imán por patio, entrada y pasillos; limpia plantas y gutters; vacía las lonas en el trailer; puertas, carros y pasillos quedan libres. También que el techo quede cubierto.",
   "Un vistazo rápido, o deja clavos y basura para mañana."
@@ -54,14 +60,30 @@ function configurar() {
     let h = ss.getSheetByName(HOJAS[k][0]);
     if (!h) {
       h = ss.insertSheet(HOJAS[k][0]);
+      ancho_(h, HOJAS[k][1].length);
       h.getRange(1, 1, 1, HOJAS[k][1].length).setValues([HOJAS[k][1]]).setFontWeight('bold').setBackground('#1e1e1c').setFontColor('#ffffff');
       h.setFrozenRows(1);
       if (k === 'j') h.getRange(2, 1, 2, 2).setValues([['Correo para avisos (separe con comas)', Session.getEffectiveUser().getEmail()], ['Avisos por correo (SI o NO)', 'SI']]);
       if (k === 'd') h.hideSheet();
     }
   });
+  actualizar_();
   if (hoja_('t').getLastRow() < 2) alta_('Maestro', PUESTOS_[3], 'HRE-' + codigo_());
 }
+
+/* Pasa una hoja de la versión de diez días a la de una semana, sin tocar lo guardado */
+function actualizar_() {
+  const f = hoja_('f');
+  [[13, 'Firma especialidad'], [14, 'Firma metal']].forEach(x => {
+    if (f.getRange(1, x[0]).getValue() === x[1]) return;
+    f.insertColumnBefore(x[0]);
+    f.getRange(1, x[0]).setValue(x[1]);
+    if (f.getLastRow() > 1) f.getRange(2, x[0], f.getLastRow() - 1, 1).insertCheckboxes();
+  });
+  Object.keys(HOJAS).forEach(k => ancho_(hoja_(k), HOJAS[k][1].length).getRange(1, 1, 1, HOJAS[k][1].length).setValues([HOJAS[k][1]]).setFontWeight('bold').setBackground('#1e1e1c').setFontColor('#ffffff'));
+}
+function ancho_(h, n) { const m = h.getMaxColumns(); if (m < n) h.insertColumnsAfter(m, n - m); return h; }
+function lugar_(d) { return d === 26 ? METAL_ : d > 20 ? SEMANA_[d - 21] : d > 13 ? 'Metal ' + (d - 13) : d > 10 ? 'Especialidad' : d; }
 
 function codigo_() {
   const L = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', b = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, Utilities.getUuid());
@@ -69,10 +91,10 @@ function codigo_() {
 }
 function alta_(nombre, puesto, c) {
   const t = hoja_('t'), f = hoja_('f');
-  t.appendRow([c, limpio_(nombre), puesto, true, '', '', 0].concat(diez_('').map(() => '')));
+  t.appendRow([c, limpio_(nombre), puesto, true, '', '', 0].concat(HOJAS.t[1].slice(7).map(() => '')));
   t.getRange(t.getLastRow(), 4).insertCheckboxes();
-  f.appendRow([c, limpio_(nombre)].concat(diez_('').map(() => false), ['', '', '', '', '', '']));
-  f.getRange(f.getLastRow(), 3, 1, 10).insertCheckboxes();
+  f.appendRow([c, limpio_(nombre)].concat(diez_('').map(() => false), [false, false, '', '', '', '', '', '']));
+  f.getRange(f.getLastRow(), 3, 1, 12).insertCheckboxes();
 }
 function agregarTrabajador() {
   const ui = SpreadsheetApp.getUi(), n = ui.prompt('Nombre del trabajador', ui.ButtonSet.OK_CANCEL);
@@ -101,7 +123,7 @@ function doPost(e) {
 }
 
 function guardar_(o, c, n, w) {
-  const d = Math.floor(+o.d); if (!(d >= 1 && d <= 10) || !o.p || typeof o.p !== 'object') return json_({ ok: false, error: 'Día no válido' });
+  const d = Math.floor(+o.d); if (!((d >= 1 && d <= 15) || (d >= 21 && d <= 26)) || !o.p || typeof o.p !== 'object') return json_({ ok: false, error: 'Lección no válida' });
   const lock = LockService.getScriptLock(); if (!lock.tryLock(20000)) return json_({ ok: false, error: 'Ocupado' });
   let avisos = [];
   try {
@@ -111,10 +133,15 @@ function guardar_(o, c, n, w) {
     if (nd) H.getRange(nd, 3).setValue(txt); else H.appendRow([c, d, txt]);
     const t = hoja_('t'), ahora = new Date(), q = p.q || [], hechos = q.filter(x => x.ok != null), mejor = hechos.reduce((m, x) => Math.max(m, x.ok), 0), de = hechos.length ? hechos[0].de : 0;
     t.getRange(n, 6).setValue(ahora); if (!w[4]) t.getRange(n, 5).setValue(ahora);
-    const cel = t.getRange(n, 7 + d);
+    if (d > 20) {
+      t.getRange(n, d === 26 ? 27 : d - 2).setValue(Math.min(8, Math.max(0, +p.h || 0)));
+      t.getRange(n, 24).setValue(t.getRange(n, 19, 1, 5).getValues()[0].reduce((a, x) => a + (+x || 0), 0));
+    } else {
+    const cel = t.getRange(n, d > 13 ? d + 11 : d > 10 ? 18 : 7 + d);
     cel.setValue(p.pasa ? `Aprobado ${mejor}/${de} · ${q.length} int. · ${min_(p.sec)}` : hechos.length ? `Va ${mejor}/${de} · ${q.length} int. · ${min_(p.sec)}` : `Leyendo · ${min_(p.sec)}`);
     cel.setBackground(p.pasa ? '#dff1e6' : hechos.length > 2 ? '#fae3dd' : '#f8ecd3');
     if (p.pasa && !viejo.pasa) t.getRange(n, 7).setValue((+w[6] || 0) + 1);
+    }
     if (p.resp && p.resp.t && (!viejo.resp || viejo.resp.t !== p.resp.t)) {
       const R = hoja_('r'), txtR = limpio_(p.resp.t), nr = filaDe_('r', c, d, 4);
       if (nr) { R.getRange(nr, 2).setValue(ahora); R.getRange(nr, 5).setValue(txtR); }
@@ -122,13 +149,14 @@ function guardar_(o, c, n, w) {
     }
     const u = hechos[hechos.length - 1], ev = (Array.isArray(o.e) ? o.e : []).slice(0, 40);
     if (ev.length) {
-      const filas = ev.map(x => [new Date(Math.min(+x.at || +ahora, +ahora)), String(w[1]), d, limpio_(x.t), /examen:/.test(String(x.t)) && u ? limpio_(detalle_(u)) : '']), A = hoja_('a');
+      const filas = ev.map(x => [new Date(Math.min(+x.at || +ahora, +ahora)), String(w[1]), lugar_(d), limpio_(x.t), /examen:/.test(String(x.t)) && u ? limpio_(detalle_(u)) : '']), A = hoja_('a');
       A.getRange(A.getLastRow() + 1, 1, filas.length, 5).setValues(filas);
     }
     const antes = (viejo.q || []).filter(x => x.ok != null && !x.pasa).length, malos = hechos.filter(x => !x.pasa).length;
+    const cual = d > 13 ? 'Metal ' + (d - 13) : d > 10 ? 'la especialidad' : 'la lección ' + d;
     if (w[2] !== PUESTOS_[3]) {
-      if (p.pasa && !viejo.pasa) avisos.push([d === 10 ? `${w[1]} terminó el entrenamiento` : `${w[1]} pasó el día ${d}`, `${w[1]} (${w[2]}) pasó el día ${d} con ${mejor} de ${de}, en ${q.length} intento(s).\nTiempo en la página: ${min_(p.sec)}.\n${(p.campo || []).length} tareas marcadas en el sitio.\n${p.resp && p.resp.t ? '\nCon sus palabras:\n“' + String(p.resp.t).slice(0, 1200) + '”\n' : ''}\nFalta su firma: abra la pestaña Firmas y marque el día ${d}.`]);
-      else if (!p.pasa && antes < 3 && malos >= 3) avisos.push([`${w[1]} necesita ayuda con el día ${d}`, `${w[1]} no ha pasado el examen del día ${d} en ${malos} intentos.\n\nLo que falló la última vez:\n- ${(u.fallo || []).join('\n- ')}`]);
+      if (p.pasa && !viejo.pasa) avisos.push([d === 10 ? `${w[1]} pasó el examen final` : `${w[1]} pasó ${cual}`, `${w[1]} (${w[2]}) pasó ${cual} con ${mejor} de ${de}, en ${q.length} intento(s).\nTiempo en la página: ${min_(p.sec)}.\n${(p.campo || []).length} tareas marcadas en el taller.\n${p.resp && p.resp.t ? '\nCon sus palabras:\n“' + String(p.resp.t).slice(0, 1200) + '”\n' : ''}\nFalta su firma: abra la pestaña Firmas y marque ${cual}.`]);
+      else if (!p.pasa && antes < 3 && malos >= 3) avisos.push([`${w[1]} necesita ayuda con ${cual}`, `${w[1]} no ha pasado el examen de ${cual} en ${malos} intentos.\n\nLo que falló la última vez:\n- ${(u.fallo || []).join('\n- ')}`]);
     }
   } finally { lock.releaseLock(); }
   avisos.forEach(a => avisar_(a[0], a[1]));
@@ -140,7 +168,7 @@ function unir_(a, b) {
   const q = (a.q || []).slice(); (b.q || []).forEach(x => { const i = q.findIndex(y => y.at === x.at); if (i < 0) q.push(x); else if (x.ok != null) q[i] = x; });
   q.sort((x, y) => x.at - y.at);
   const ra = a.resp || null, rb = b.resp || null;
-  return Object.assign({}, a, b, { resp: rb && (!ra || (+rb.at || 0) >= (+ra.at || 0)) ? rb : ra, q: q.slice(-40), sec: Math.max(+a.sec || 0, +b.sec || 0), j: b.j == null ? a.j : Math.max(+a.j || 0, +b.j || 0), caso: a.caso == null ? b.caso : a.caso, pasa: !!(a.pasa || b.pasa) });
+  return Object.assign({}, a, b, { resp: rb && (!ra || (+rb.at || 0) >= (+ra.at || 0)) ? rb : ra, q: q.slice(-40), sec: Math.max(+a.sec || 0, +b.sec || 0), j: b.j == null ? a.j : Math.max(+a.j || 0, +b.j || 0), caso: a.caso == null ? b.caso : a.caso, pasa: !!(a.pasa || b.pasa) }, a.b || b.b ? { b: b.b || a.b } : {});
 }
 function min_(s) { s = Math.round(+s || 0); return s < 60 ? s + ' seg' : Math.round(s / 60) + ' min'; }
 function limpio_(t) { t = String(t == null ? '' : t).slice(0, 1500); return /^[=+\-@\t]/.test(t) ? "'" + t : t; }
@@ -149,7 +177,7 @@ function fila_(k, c) { const h = hoja_(k), u = h.getLastRow(); if (u < 2) return
 function filaDatos_(c, d) { const h = hoja_('d'), u = h.getLastRow(); if (u < 2) return 0; const v = h.getRange(2, 1, u - 1, 2).getValues(); for (let i = 0; i < v.length; i++) if (String(v[i][0]) === c && +v[i][1] === d) return i + 2; return 0; }
 function filaDe_(k, c, d, col) { const h = hoja_(k), u = h.getLastRow(); if (u < 2) return 0; const v = h.getRange(2, 1, u - 1, col).getValues(); for (let i = 0; i < v.length; i++) if (String(v[i][0]) === c && +v[i][col - 1] === d) return i + 2; return 0; }
 function datos_(c) { const h = hoja_('d'), u = h.getLastRow(), r = {}; if (u < 2) return r; h.getRange(2, 1, u - 1, 3).getValues().forEach(x => { if (String(x[0]) === c) r[x[1]] = leer_(x[2]); }); return r; }
-function firmas_(c) { const n = fila_('f', c), r = {}; if (n) hoja_('f').getRange(n, 3, 1, 10).getValues()[0].forEach((x, i) => { if (x === true) r[i + 1] = true; }); return r; }
+function firmas_(c) { const n = fila_('f', c), r = {}; if (n) hoja_('f').getRange(n, 3, 1, 12).getValues()[0].forEach((x, i) => { if (x === true) { r[i + 1] = true; if (i === 10) r[12] = r[13] = true; if (i === 11) r[14] = r[15] = true; } }); return r; }
 function avisar_(asunto, texto) {
   const v = hoja_('j').getRange(2, 2, 2, 1).getValues(), para = String(v[0][0]).trim();
   if (!para || String(v[1][0]).trim().toUpperCase() === 'NO') return;

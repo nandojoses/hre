@@ -11,10 +11,10 @@
 
 ## Day to day
 
-- **Trabajadores**: one row per person, with each day's score, tries and time. Untick *Activo* to turn off a code. Your own `HRE-` code opens every day.
-- **Firmas**: tick a day when you or the crew lead has watched the person do the on-site tasks. They see it on their phone. Score the five habits from 1 to 5.
+- **Trabajadores**: one row per person, with each lesson's score, tries and time, and the hours they marked each day. Untick *Activo* to turn off a code. Your own `HRE-` code opens every lesson and the trainer guide.
+- **Firmas**: tick a lesson when you or the trainer has watched the person do its shop tasks. They see it on their phone. Score the five habits from 1 to 5.
 - **Respuestas**: their written answers to the six open questions, beside the good signs and red flags to look for. Score each from 1 to 5.
 - **Actividad**: everything that happened, with the questions they missed.
 - **Ajustes**: who gets the emails (separate addresses with commas), and SI or NO to turn them on or off.
 
-If you change the script later, use **Deploy > Manage deployments > Edit > New version** so the address stays the same.
+If you change the script later, use **Deploy > Manage deployments > Edit > New version** so the address stays the same. Then run **Entrenamiento > Preparar la hoja** once to add any new columns.
