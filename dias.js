@@ -344,7 +344,7 @@ const DIAS = [
    {q:"Un techo parado (steep) con Timberline HDZ. ¿Cuántos clavos por shingle?",a:["6","3","4, siempre 4","2"],c:0,w:"En techo parado (steep) o con viento, seis."},
    {q:"El underlayment tiene un hoyo donde va su siguiente fila. ¿Qué hace?",a:["Paro y lo reparo antes de cubrir","Lo tapo con el shingle","Pongo un clavo ahí","Lo dejo para el técnico"],c:0,w:"Lo que usted tapa, es suyo."},
    {q:"¿Qué guía la primera fila?",a:["La chalk line","La orilla de la madera","El gutter","El ojo"],c:0,w:"La orilla de la madera casi nunca es perfecta."},
-   {q:"¿Dónde encuentra cuánto se alternan los quiebres?",a:["En la envoltura del fabricante","En el contrato","Siempre es a la mitad","No importa"],c:0,w:"Cada marca lo indica. Mal alternadas, gotean."}]
+   {q:"¿Dónde encuentra cuánto se alternan los quiebres?",a:["En la envoltura del fabricante","En el contrato","Siempre es a la mitad","No importa"],c:0,w:"Cada marca lo indica. Mal alternados, gotean."}]
 },
 { n:13, e:2, t:"Especialidad: Técnico de servicio", s:"Encontrar, reparar y reportar", min:45, img:"obra-boot-viejo.jpg",
   meta:"Encontrar la causa de una gotera, repararla y dejar un reporte que cualquiera entienda.",
