@@ -44,7 +44,7 @@ boot:{...YT_A,de:2409,a:2716,t:"Cómo se instala un pipe boot",p:[
   [2550,"¿Por qué clava el boot a mano?",["Para no dañar la base con la pistola","Porque se acabó el aire","Para que tarde más"],"Una base quebrada gotea aunque sea nueva."],
   [2715,"¿Para qué amarra una bolsa de basura al techo?",["Para que los recortes no vuelen a la yarda","Para sentarse","Para guardar los clavos buenos"],"La yarda del cliente y la del vecino también son parte del trabajo."]]},
 dia:{id:"FVO0u-g0IaM",por:"Roofing First Person",de:0,a:925,t:"Un techo completo en un día, visto desde los ojos del roofer",p:[
-  [40,"Usted va a subir. ¿Qué revisa primero?",["Cables arriba, piso firme, distancia 4 a 1 y 3 pies arriba del eave","Solo que la escalera sea larga","Nada, si otro ya subió"],"Lo aprendió en el día 2. Se revisa cada vez que se mueve la escalera."],
+  [40,"Usted va a subir. ¿Qué revisa primero?",["Cables arriba, piso firme, distancia 4 a 1 y 3 pies arriba del eave","Solo que la escalera sea larga","Nada, si otro ya subió"],"Lo aprendió en la lección 2. Se revisa cada vez que se mueve la escalera."],
   [135,"Ya se ve la madera. ¿Qué busca?",["Madera oscura, blanda o con hoyos, y clavos salidos","El color de la madera","La marca de los shingles viejos"],"Si encuentra daño: pare, tome foto y avise."],
   [174,"Mire al trabajador cerca de la orilla. ¿Qué le falta para trabajar con nosotros?",["Arnés conectado a un ancla","Una gorra","Más clavos"],"En este video no se ve protección contra caídas. En Highest Roofing, a 6 pies o más nadie trabaja así."],
   [200,"Está poniendo ice & water. ¿Cómo debe estar la madera?",["Seca y limpia","Mojada para que pegue","Con aserrín"],"Con polvo o agua no pega."],

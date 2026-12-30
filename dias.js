@@ -19,7 +19,7 @@ const DIAS = [
     ["Preguntar cuando no entiende una instrucción",1,"Preguntar evita accidentes y errores caros."],
     ["Quitar los magnetos de la troca para que no se rayen",0,"Los magnetos van siempre."],
     ["Avisar con una semana que tiene una cita médica",1,"Así la oficina puede organizar el crew."],
-    ["Subir al techo el primer día sin instrucciones",0,"Primero escaleras y protección contra caídas, con firma del supervisor."]]},
+    ["Subir al techo el primer día sin instrucciones",0,"Primero escaleras y protección contra caídas, con alguien que le enseñe en persona."]]},
   caso:{t:"Son las 6:40 y su carro no prende", x:"El crew sale a las 7:00. ¿Qué hace primero?", o:[["Llamo a la oficina o al líder ahora mismo",1,"Bien. Con 20 minutos el crew puede pasar por usted o reorganizarse."],["Espero a ver si prende y llego cuando pueda",0,"El crew se queda esperando sin saber. Llame primero, arregle después."],["Mando un texto al mediodía para explicar",0,"Ya es tarde. Eso cuenta como faltar sin avisar."]]},
   abierta:"En el crew, el líder a veces cambia la manera de hacer algo a media tarea. Cuéntenos de una vez que un jefe, maestro o entrenador le pidió hacer algo distinto a como usted lo hacía. ¿Qué hizo?",
   campo:["Conoció a su entrenador y guardó el teléfono de la oficina","Recorrió la troca: extinguidor, botiquín, arnés, casco, lentes, guantes, chaleco","Ayudó a cargar la troca y el trailer","Explicó con sus palabras qué hace un ayudante"],

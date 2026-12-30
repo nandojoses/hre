@@ -1,6 +1,6 @@
 # Entrenamiento del crew · Highest Roofing & Exteriors
 
-One-week, 40-hour (Monday to Friday) training in Spanish for roofing helpers, installers and service technicians.
+Training in Spanish (1 day, 2 days, or a 40-hour week) for roofing helpers, installers and service technicians.
 
 - `semana.js`: the hour-by-hour week, shop drills, materials and the trainer guide. Each day must add up to 480 minutes.
 - `dias.js`: all lesson text, games, cases, on-site tasks and quiz questions. Edit this to change content.

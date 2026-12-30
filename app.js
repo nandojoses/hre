@@ -51,26 +51,28 @@ async function entrar(c){
   throw Error('No hay conexión. Revise su señal e intente otra vez.')}
  if(!r.ok)throw Error(r.error||'No encontramos ese código. Revíselo o llame a la oficina: '+TELEFONO);
  const dias={};for(const n of new Set([...Object.keys(loc?.dias||{}),...Object.keys(r.dias||{})])){const x=juntar(loc?.dias?.[n],r.dias?.[n]);if(x)dias[n]=x}
- P={c,nombre:r.nombre,puesto:r.puesto,crew:r.crew,maestro:!!r.maestro,dias,firmas:r.firmas||{},pend:loc?.pend||{}};
+ P={c,nombre:r.nombre,puesto:r.puesto,crew:r.crew,plan:r.plan,maestro:!!r.maestro,dias,firmas:r.firmas||{},pend:loc?.pend||{}};
  ls.set('hre-crew-yo',c);ls.set(clave(c),P);estado('Guardado ✓');reintentar();
 }
 const ver3=()=>!API||!!P?.maestro;     // el entrenador y la vista previa ven todos los puestos
 const CREWS=['Metal','Shingle','Ambos'];
 const crew=()=>ver3()?ls.get('hre-crew-ver')||'Metal':CREWS.includes(P?.crew)?P.crew:'Shingle';   // lo escoge la oficina en la hoja
-const sem=()=>SEMANAS[crew()], semDe=i=>sem()[i];
+const PLANES=['1 día','2 días','40 horas'];
+const plan=()=>ver3()?ls.get('hre-plan-ver')||PLANES[0]:P?.plan||PLANES[2];   // también se escoge en la hoja
+const corta=()=>!!CORTOS[plan()]?.[crew()], META=()=>sem().length*8;
+const sem=()=>corta()?CORTOS[plan()][crew()]:SEMANAS[crew()], semDe=i=>sem()[i], numD=i=>(corta()?plan()===PLANES[0]?28:26:21)+i;
 const paso=n=>!!P?.dias[n]?.pasa, espe=()=>DIAS.filter(d=>d.e!=null&&(ver3()||PUESTOS[d.e]===P?.puesto||(d.e===0&&!PUESTOS.includes(P?.puesto))));
 const orden=()=>[...new Set(sem().flatMap(lecDe))], mias=()=>orden().map(n=>DIAS[n-1]);
 const antes=n=>{const o=orden();return o[o.indexOf(n)-1]};
 const abierto=n=>ver3()||paso(n)||(orden().includes(n)&&(!antes(n)||paso(antes(n))));
 const nom=d=>d.e==null&&!d.x?`Lección ${d.n}. ${d.t}`:d.t;
-/* semana: el avance de cada día se guarda como los “días” 21 a 25 */
+/* semana: el avance de cada día se guarda como los “días” 21 a 25. Con el plan de 2 días, 26 y 27. Con el de 1 día, 28 */
 const lecDe=s=>[...new Set(s.b.flatMap(b=>b.l==='esp'?espe().map(d=>d.n):b.l||[]))];
 const tarea=s=>s.b.map((b,i)=>i).filter(i=>!'dc'.includes(s.b[i].k));
 const llave=(s,j)=>(s.base||0)+j;
-const hechasDe=i=>{const b=P?.dias[21+i]?.b||[],s=semDe(i);return tarea(s).filter(x=>b.includes(llave(s,x))).length};
+const hechasDe=i=>{const b=P?.dias[numD(i)]?.b||[],s=semDe(i);return tarea(s).filter(x=>b.includes(llave(s,x))).length};
 const horasDe=i=>Math.round(80*hechasDe(i)/tarea(semDe(i)).length)/10;
-const SEMANA_IDS=[0,1,2,3,4];
-const horas=()=>Math.round(10*SEMANA_IDS.reduce((a,_,i)=>a+horasDe(i),0))/10;
+const horas=()=>Math.round(10*sem().reduce((a,_,i)=>a+horasDe(i),0))/10;
 const diaDeLec=n=>sem().findIndex(s=>lecDe(s).includes(n));
 
 /* ---------- lectura en voz alta ---------- */
@@ -84,11 +86,11 @@ const voz={ok:'speechSynthesis' in window,
 function techo(){
  let s='';const Y1=70,Y2=354,px=(u,y)=>{const m=(Y2-y)/Y2*150;return 40+m+u*(920-2*m)};
  sem().forEach((d,i)=>{
-  const L=lecDe(d),k=L.length,a=i/5+.004,b=(i+1)/5-.004,todo=P&&L.every(paso);
+  const L=lecDe(d),k=L.length,T=sem().length,a=i/T+.004,b=(i+1)/T-.004,todo=P&&L.every(paso);
   L.forEach((n,j)=>{const y2=Y2-(Y2-Y1)*j/k,y1=Y2-(Y2-Y1)*(j+1)/k+4;   // la primera lección va abajo, como en un techo
    s+=`<path d="M${px(a,y1)} ${y1}L${px(b,y1)} ${y1}L${px(b,y2)} ${y2}L${px(a,y2)} ${y2}Z" fill="${paso(n)?'#c8963e':P&&abierto(n)?'#6d675c':'#46433d'}"/>`});
   const cy=(Y1+Y2)/2,cx=(px(a,cy)+px(b,cy))/2;
-  s+=`<a href="#${d.id}" aria-label="${d.d}: ${esc(d.t)}. ${L.filter(paso).length} de ${k} lecciones aprobadas"><path d="M${px(a,Y1)} ${Y1}L${px(b,Y1)} ${Y1}L${px(b,Y2)} ${Y2}L${px(a,Y2)} ${Y2}Z" fill="transparent"/><rect x="${cx-68}" y="${cy-26}" width="136" height="${P?76:46}" rx="8" fill="#1e1e1c"/><text x="${cx}" y="${cy+8}" text-anchor="middle" fill="#f3f0ea">${d.d}</text>${P?`<text x="${cx}" y="${cy+40}" text-anchor="middle" fill="#e3b566">${todo?'✓':L.filter(paso).length+' de '+k}</text>`:''}</a>`;
+  if(P)s+=`<a href="#${d.id}" aria-label="${d.d}: ${esc(d.t)}. ${L.filter(paso).length} de ${k} lecciones aprobadas"><path d="M${px(a,Y1)} ${Y1}L${px(b,Y1)} ${Y1}L${px(b,Y2)} ${Y2}L${px(a,Y2)} ${Y2}Z" fill="transparent"/><rect x="${cx-68}" y="${cy-26}" width="136" height="${P?76:46}" rx="8" fill="#1e1e1c"/><text x="${cx}" y="${cy+8}" text-anchor="middle" fill="#f3f0ea">${d.d}</text>${P?`<text x="${cx}" y="${cy+40}" text-anchor="middle" fill="#e3b566">${todo?'✓':L.filter(paso).length+' de '+k}</text>`:''}</a>`;
  });
  return `<svg class="techo" viewBox="0 0 1000 560" role="group" aria-label="Su techo: una fila por cada lección"> <path d="M770 60V0h64v60" fill="#7a4a34" transform="translate(-30 20)"/><path d="M180 58H820L826 72H174Z" fill="#c8963e"/>${s}
  <rect x="26" y="354" width="948" height="16" fill="#e8e3d8"/><rect x="80" y="370" width="840" height="190" fill="#b9a88a"/><path d="M80 408H920M80 446H920M80 484H920M80 522H920" stroke="#a4937a" stroke-width="3"/>
@@ -96,44 +98,44 @@ function techo(){
  ${[170,300,620,750].map(x=>`<rect x="${x}" y="410" width="84" height="88" fill="#fff"/><rect x="${x+7}" y="417" width="70" height="74" fill="#f6d68b"/><path d="M${x+42} 417v74M${x+7} 454h70" stroke="#fff" stroke-width="5"/>`).join('')}</svg>`;
 }
 const corto=d=>d.x?d.t.split(':')[0]:d.e==null?'la lección '+d.n:'su especialidad';
-const estadoLec=d=>{const x=P?.dias[d.n];return x?.pasa?(P.firmas[d.n]?'Aprobada y firmada':'Aprobada. Falta la firma'):x?'En progreso':P&&abierto(d.n)?'Lista para empezar':P&&antes(d.n)?`Se abre al aprobar ${corto(DIAS[antes(d.n)-1])}`:''};
+const estadoLec=d=>{const x=P?.dias[d.n];return x?.pasa?'Aprobada':x?'En progreso':P&&abierto(d.n)?'Lista para empezar':P&&antes(d.n)?`Se abre al aprobar ${corto(DIAS[antes(d.n)-1])}`:''};
 const carta=(s,i)=>{const L=lecDe(s),h=P?horasDe(i):0,
   c=`<img src="img/${s.img}" alt="" loading="lazy"><div class="tx"><h2>${s.d}</h2><p>${s.t}</p><p class="cont">${P?`${h} de 8 horas`:'8 horas'}</p></div>`;
   return `<li>${P?`<a class="cab" href="#${s.id}">${c}</a>`:`<div class="cab">${c}</div>`}<ul>${L.map(n=>{const d=DIAS.find(x=>x.n===n),t=estadoLec(d),a=P&&abierto(n);return `<li>${a?`<a href="#leccion-${n}">${nom(d)}</a>`:`<span>${nom(d)}</span>`}${t?`<span class="st ${paso(n)?'ok':'va'}">${t}</span>`:''}</li>`}).join('')}</ul></li>`};
 function inicio(){
  const M=mias(),hechos=P?M.filter(d=>paso(d.n)).length:0,sig=P&&M.find(d=>!paso(d.n)),hoy=sig?semDe(diaDeLec(sig.n)):null,H=P?horas():0;
- const listo=P&&M.every(d=>paso(d.n)&&P.firmas[d.n])&&H>=40;
- app.innerHTML=`<div class="portada"><div><div>${P?`<h1>${listo?'Techo completo, ':'Hola, '}${esc(P.nombre.split(' ')[0])}</h1><p>${`Lleva ${hechos} de ${M.length} lecciones y ${H} de 40 horas. Cada lección que aprueba pone una fila en su techo.`}</p>${hoy?`<p><a class="btn" style="display:inline-block;text-decoration:none" href="#${hoy.id}">Ir al ${hoy.d.toLowerCase()}</a></p>`:''}`:
- `<h1>Entrenamiento del crew</h1><p>Una semana, de lunes a viernes: 40 horas de lecciones y práctica en el taller antes de salir al campo.</p><form class="entrar"><label for="cod">Escriba el código que le dio la oficina</label><input id="cod" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="12" required><button class="btn">Entrar</button><p class="err" role="alert"></p></form>`}</div>${techo()}</div></div>
- <div class="centro">${P&&ver3()?'<p><a class="btn sec" style="display:inline-block;text-decoration:none" href="#guia">Guía del entrenador</a></p><div class="ver" role="group" aria-label="Ver la semana de"><span>Ver la semana de:</span>'+CREWS.map(c=>`<button class="op" data-c="${c}" aria-pressed="${c===crew()}">${c}</button>`).join('')+'</div>':''}${P?`<ul class="sems">${sem().map(carta).join('')}</ul>`:''}
- ${listo?`<div class="const"><p>Highest Roofing & Exteriors</p><h2>Certificado de entrenamiento</h2><p>${esc(P.nombre)}${P.puesto?`, ${esc(P.puesto)}, crew de ${{Metal:'metal',Shingle:'shingle',Ambos:'metal y shingle'}[crew()]},`:''} completó 40 horas de entrenamiento, que incluyen escaleras y protección contra caídas, con exámenes aprobados y práctica firmada por el entrenador.</p><p>${fecha(P.dias[10].q.find(q=>q.pasa)?.at||Date.now())}</p><div class="lineas"><span>Entrenador: nombre y firma</span><span>Fecha</span></div></div><button class="btn sec fin" id="imp">Imprimir</button>`:''}
- <div class="nota"><h3>Antes de subir a un techo</h3><p>Esta página enseña, pero no reemplaza la práctica con su entrenador. No suba a ningún techo hasta que él firme las lecciones 2 y 3.</p>${P?'<p>Aquí se guarda su nombre, sus horas, el tiempo en cada lección, sus respuestas y sus resultados. La oficina los puede ver.</p>':''}</div></div>`;
- app.querySelectorAll('.ver button').forEach(b=>b.onclick=()=>{ls.set('hre-crew-ver',b.dataset.c);inicio()});
+ const listo=P&&M.every(d=>paso(d.n))&&H>=META();
+ app.innerHTML=`<div class="portada"><div><div>${P?`<h1>${listo?'Techo completo, ':'Hola, '}${esc(P.nombre.split(' ')[0])}</h1><p>${`Lleva ${hechos} de ${M.length} lecciones y ${H} de ${META()} horas. Cada lección que aprueba pone una fila en su techo.`}</p>${hoy?`<p><a class="btn" style="display:inline-block;text-decoration:none" href="#${hoy.id}">Ir al ${hoy.d.toLowerCase()}</a></p>`:''}`:
+ `<h1>Entrenamiento del crew</h1><p>Lecciones cortas y práctica en el taller antes de salir al campo.</p><form class="entrar"><label for="cod">Escriba el código que le dio la oficina</label><input id="cod" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="12" required><button class="btn">Entrar</button><p class="err" role="alert"></p></form>`}</div>${techo()}</div></div>
+ <div class="centro">${P&&ver3()?'<p><a class="btn sec" style="display:inline-block;text-decoration:none" href="#guia">Guía del entrenador</a></p><div class="ver" role="group" aria-label="Plan"><span>Plan:</span>'+PLANES.map(p=>`<button class="op" data-p="${p}" aria-pressed="${p===plan()}">${p}</button>`).join('')+'</div><div class="ver" role="group" aria-label="Crew"><span>Crew:</span>'+CREWS.filter(c=>!CORTOS[plan()]||CORTOS[plan()][c]).map(c=>`<button class="op" data-c="${c}" aria-pressed="${c===crew()}">${c}</button>`).join('')+'</div>':''}${P?`<ul class="sems">${sem().map(carta).join('')}</ul>`:''}
+ ${listo?`<div class="const"><p>Highest Roofing & Exteriors</p><h2>Certificado de entrenamiento</h2><p>${esc(P.nombre)}${P.puesto?`, ${esc(P.puesto)}, crew de ${{Metal:'metal',Shingle:'shingle',Ambos:'metal y shingle'}[crew()]},`:''} completó ${META()} horas de entrenamiento, que incluyen escaleras y protección contra caídas, con todos los exámenes aprobados.</p><p>${fecha(P.dias[10].q.find(q=>q.pasa)?.at||Date.now())}</p>${P.firmas.caidas?`<p>Escaleras y protección contra caídas: le enseñó ${esc(P.firmas.caidas.n)}${P.firmas.caidas.f?', '+esc(P.firmas.caidas.f):''}.</p>`:''}<div class="lineas"><span>Quien enseñó escaleras y protección contra caídas: nombre y firma</span><span>Fecha</span></div></div><button class="btn sec fin" id="imp">Imprimir</button>`:''}
+ <div class="nota"><h3>Antes de subir a un techo</h3><p>Esta página no reemplaza a una persona. No suba a ningún techo hasta que alguien con experiencia le enseñe en persona la escalera y el arnés.</p>${P?'<p>Aquí se guarda su nombre, sus horas, el tiempo en cada lección, sus respuestas y sus resultados. La oficina los puede ver.</p>':''}</div></div>`;
+ app.querySelectorAll('.ver button').forEach(b=>b.onclick=()=>{if(b.dataset.p){ls.set('hre-plan-ver',b.dataset.p);if(corta()!==!!CORTOS[b.dataset.p])ls.set('hre-crew-ver','Metal')}else ls.set('hre-crew-ver',b.dataset.c);inicio()});
  $('#salir').hidden=!P||!API;$('#imp')?.addEventListener('click',()=>print());
  $('.entrar')?.addEventListener('submit',async e=>{e.preventDefault();const b=$('.entrar .btn'),er=$('.entrar .err');b.disabled=true;b.textContent='Entrando…';er.textContent='';
   try{await entrar($('#cod').value);ruta()}catch(x){er.textContent=x.message;b.disabled=false;b.textContent='Entrar'}});
 }
 
 /* ---------- un día de la semana ---------- */
-const TIPO={p:'En la página',t:'En el taller',r:'Con el entrenador',e:'Prueba',d:'',c:''};
+const TIPO={p:'En la página',t:'En el taller',r:'Repaso',e:'Prueba',d:'',c:''};
 function horario(s,i,marcar){
  const esp=espe();
  return `<ol class="horario">${s.b.map((b,j)=>{
   if('dc'.includes(b.k))return `<li class="pausa">${b.t} · ${b.m} min</li>`;
   const L=b.l==='esp'?esp:b.l?[DIAS[b.l-1]]:[],por=b.por?esp.map(d=>[d,b.por[d.n]]):[];
   const cuerpo=v=>(v.h?lista('ul',v.h):'')+(v.ok?`<p class="esta"><b>Está bien cuando:</b> ${v.ok}</p>`:'');
-  const hecho=marcar&&(P.dias[21+i]?.b||[]).includes(llave(s,j));
+  const hecho=marcar&&(P.dias[numD(i)]?.b||[]).includes(llave(s,j));
   return `<li class="k-${b.k}"><div><p class="tipo">${TIPO[b.k]} · ${b.m} min</p><h3>${b.t}</h3>${cuerpo(b)}${por.map(([d,v])=>(por.length>1?`<h4>${PUESTOS[d.e]}</h4>`:'')+cuerpo(v)).join('')}${L.map(d=>marcar?(abierto(d.n)?`<p><a class="btn${paso(d.n)?' sec':''}" href="#leccion-${d.n}">${paso(d.n)?'Repasar':'Abrir'}: ${d.x?d.t:d.e==null?'lección '+d.n:d.t.replace('Especialidad: ','')}</a></p>`:`<p class="st va">${estadoLec(d)}</p>`):`<p class="cont">${nom(d)}</p>`).join('')}${b.g&&ver3()?`<p class="ent"><b>Entrenador:</b> ${b.g}</p>`:''}${marcar?`<label class="hecho"><input type="checkbox" value="${llave(s,j)}" ${hecho?'checked':''}><span>Ya lo hice</span></label>`:''}</div></li>`}).join('')}</ol>`;
 }
 const pintaMat=s=>`<details class="mat"><summary>Material para hoy</summary>${lista('ul',s.mat)}</details>`;
 function verSemana(i){
- const s=semDe(i),x=diaDe(21+i);x.b??=[];
- app.innerHTML=`<div class="dcab"><div><a href="#">← Toda la semana</a><h1>${s.d}: ${s.t}</h1><p>${s.meta}</p><p id="hrs"></p></div></div><div class="hoja">${ver3()?pintaMat(s):''}${horario(s,i,true)}<div class="fin">${i?`<a class="btn sec" href="#${semDe(i-1).id}">${semDe(i-1).d}</a>`:''}${i<4?`<a class="btn sec" href="#${semDe(i+1).id}">${semDe(i+1).d}</a>`:''}</div></div>`;
+ const s=semDe(i),x=diaDe(numD(i));x.b??=[];
+ app.innerHTML=`<div class="dcab"><div><a href="#">← Inicio</a><h1>${s.d}: ${s.t}</h1><p>${s.meta}</p><p id="hrs"></p></div></div><div class="hoja">${ver3()?pintaMat(s):''}${horario(s,i,true)}<div class="fin">${i?`<a class="btn sec" href="#${semDe(i-1).id}">${semDe(i-1).d}</a>`:''}${i<sem().length-1?`<a class="btn sec" href="#${semDe(i+1).id}">${semDe(i+1).d}</a>`:''}</div></div>`;
  const cta=()=>$('#hrs').textContent=`${horasDe(i)} de 8 horas hechas`;cta();
- app.querySelectorAll('.hecho input').forEach(c=>c.onchange=()=>{const mio=[...app.querySelectorAll('.hecho input')].map(z=>+z.value);x.b=[...x.b.filter(z=>!mio.includes(z)),...[...app.querySelectorAll('.hecho input:checked')].map(z=>+z.value)];x.h=horasDe(i);guardar(21+i,x.h>=8?'Completó las 8 horas '+'del '+s.d.toLowerCase():null);cta()});
+ app.querySelectorAll('.hecho input').forEach(c=>c.onchange=()=>{const mio=[...app.querySelectorAll('.hecho input')].map(z=>+z.value);x.b=[...x.b.filter(z=>!mio.includes(z)),...[...app.querySelectorAll('.hecho input:checked')].map(z=>+z.value)];x.h=horasDe(i);guardar(numD(i),x.h>=8?'Completó las 8 horas '+'del '+s.d.toLowerCase():null);cta()});
 }
 function verGuia(){
- app.innerHTML=`<div class="dcab"><div><a href="#">← Toda la semana</a><h1>Guía del entrenador</h1><p>Semana de 40 horas: ${crew()}. Para ver otra, cámbiela en la página principal.</p></div></div><div class="hoja guia"><p><button class="btn sec" id="imp">Imprimir la guía</button></p>${GUIA.map(bloque).join('')}${sem().map((s,i)=>`<section class="gdia"><h2>${s.d}: ${s.t}</h2><p>${s.meta}</p><h3>Material</h3>${lista('ul',s.mat)}${horario(s,i,false)}</section>`).join('')}</div>`;
+ app.innerHTML=`<div class="dcab"><div><a href="#">← Inicio</a><h1>Guía del entrenador</h1><p>${corta()?'Plan de '+plan():'Semana de 40 horas'}: ${crew()}. Para ver otra, cámbiela en la página principal.</p></div></div><div class="hoja guia"><p><button class="btn sec" id="imp">Imprimir la guía</button></p>${(corta()?[plan()===PLANES[0]?GUIA1:GUIA2,...GUIA.slice(1)]:GUIA).map(bloque).join('')}${sem().map((s,i)=>`<section class="gdia"><h2>${s.d}: ${s.t}</h2><p>${s.meta}</p><h3>Material</h3>${lista('ul',s.mat)}${horario(s,i,false)}</section>`).join('')}</div>`;
  $('#imp').onclick=()=>print();
 }
 
@@ -158,10 +160,11 @@ const texto=d=>[`${nom(d)}. ${d.meta}`,...d.leccion.flatMap(b=>[b.h.replace(/<[^
 /* ---------- día ---------- */
 let D=null,X=null,enExamen=null,tic=0;
 function verDia(n){
- D=DIAS[n-1];if(D.campoM&&crew()==='Metal')D={...D,campo:D.campoM};X=diaDe(n);if(!X.op){X.op=Date.now();guardar(n,'Abrió la lección')}
- app.innerHTML=`<div class="dcab"><div><a href="#${semDe(Math.max(0,diaDeLec(n))).id}">← ${semDe(Math.max(0,diaDeLec(n))).d}</a><h1>${nom(D)}</h1><p>${D.s}</p></div></div><nav class="pasos" aria-label="Partes de la lección"><div>${PRACT.map((p,i)=>`<button data-p="${i}">${p}</button>`).join('')}</div></nav><div class="hoja"></div>`;
+ D=DIAS[n-1];if(D.campoM&&crew()==='Metal')D={...D,campo:D.campoM};
+ const co=corta();if(co)D={...D,abierta:null};X=diaDe(n);if(!X.op){X.op=Date.now();guardar(n,'Abrió la lección')}
+ app.innerHTML=`<div class="dcab"><div><a href="#${semDe(Math.max(0,diaDeLec(n))).id}">← ${semDe(Math.max(0,diaDeLec(n))).d}</a><h1>${nom(D)}</h1><p>${D.s}</p></div></div><nav class="pasos" aria-label="Partes de la lección"><div>${PRACT.map((p,i)=>`<button data-p="${i}"${co&&i===3?' hidden':''}>${p}</button>`).join('')}</div></nav><div class="hoja"></div>`;
  app.querySelectorAll('.pasos button').forEach(b=>b.onclick=()=>{if(enExamen&&!enExamen.fin)return;ir(+b.dataset.p)});
- ir(X.pasa?0:X.campo.length||X.caso!=null?3:X.j!=null?2:X.lec?1:0,true);
+ ir(X.pasa?0:X.campo.length||X.caso!=null?(co?4:3):X.j!=null?2:X.lec?1:0,true);
 }
 function marcas(k){const h=[X.lec,X.j!=null,X.caso!=null&&(!D.abierta||!!X.resp),X.campo.length===D.campo.length,X.pasa];app.querySelectorAll('.pasos button').forEach((b,i)=>{b.classList.toggle('hecho',!!h[i]);i===k?b.setAttribute('aria-current','step'):b.removeAttribute('aria-current')})}
 function ir(k,prim){
@@ -169,8 +172,9 @@ function ir(k,prim){
  if(!prim)scrollTo(0,$('.dcab').offsetHeight+$('.barra').offsetHeight);
 }
 const seguir=(h,k,t)=>{const f=el('div','fin'),b=el('button','btn',t||'Seguir: '+PRACT[k]);b.onclick=()=>ir(k);f.append(b);h.append(f);return b};
+const extra=b=>!!b.enl||(b.video&&!['arnes','pistola'].includes(b.video));   // en 1 y 2 días solo quedan los videos de 3 minutos
 function verLec(h){
- h.innerHTML=`<div class="meta"><b>Al final de esta lección va a:</b> ${D.meta.charAt(0).toLowerCase()+D.meta.slice(1)}</div>${voz.ok?'<p><button class="btn sec" id="oir">Escuchar la lección</button></p>':''}${D.leccion.map(bloque).join('')}`;
+ h.innerHTML=`<div class="meta"><b>Al final de esta lección va a:</b> ${D.meta.charAt(0).toLowerCase()+D.meta.slice(1)}</div>${voz.ok?'<p><button class="btn sec" id="oir">Escuchar la lección</button></p>':''}${D.leccion.filter(b=>!corta()||!extra(b)).map(bloque).join('')}${corta()&&D.leccion.some(extra)?`<details class="mat"><summary>Videos, si le sobra tiempo</summary>${D.leccion.filter(extra).map(bloque).join('')}</details>`:''}`;
  h.querySelectorAll('.video').forEach(v=>verVideo(v,v.dataset.v));
  const o=$('#oir');if(o)o.onclick=()=>o.dataset.on?voz.parar():voz.leer(texto(D),o);
  const b=seguir(h,1,'Ya la leí. Ir a la práctica');b.addEventListener('click',()=>{if(!X.lec){X.lec=true;guardar(D.n);marcas(1)}},true);
@@ -270,11 +274,11 @@ function verCaso(h){
  if(D.abierta){const a=el('section');a.innerHTML=`<h2>Con sus palabras</h2><label class="preg" for="resp">${D.abierta}</label><p class="cont">Puede usar el micrófono de su teclado. No hay calificación automática: la oficina lee su respuesta.</p><textarea id="resp" rows="6" maxlength="1200"></textarea>`;
   const t=$('textarea',a),b=el('button','btn'),m=el('div');t.value=X.resp?.t||ls.get('hre-borr-'+P.c+D.n)||'';const pin=()=>{b.textContent=X.resp?'Guardar cambios':'Mandar respuesta';b.disabled=t.value.trim().length<15||t.value.trim()===X.resp?.t};pin();
   t.oninput=()=>{ls.set('hre-borr-'+P.c+D.n,t.value);pin()};b.onclick=()=>{X.resp={t:t.value.trim(),at:Date.now()};ls.del('hre-borr-'+P.c+D.n);guardar(D.n,'Contestó la pregunta abierta');m.innerHTML='';aviso(m,true,'La oficina la va a leer.','Respuesta guardada.');pin();marcas(2)};a.append(b,m);h.append(a)}
- seguir(h,3);
+ seguir(h,corta()?4:3);
 }
 function verCampo(h){
- h.innerHTML=`<section><h2>En el taller</h2><p>Haga esto con su entrenador durante el día. Marque lo que ya hizo. Él lo revisa y lo firma.</p><div class="campo">${D.campo.map((t,i)=>`<label><input type="checkbox" value="${i}" ${X.campo.includes(i)?'checked':''}><span>${t}</span></label>`).join('')}</div><div class="firma ${P.firmas[D.n]?'ok':''}">${P.firmas[D.n]?'<b>Firmado por su entrenador.</b> Buen trabajo.':'<b>Falta la firma de su entrenador.</b> Puede tomar el examen mientras tanto.'}</div></section>`;
- h.querySelectorAll('input').forEach(i=>i.onchange=()=>{X.campo=[...h.querySelectorAll('input:checked')].map(x=>+x.value);const t=X.campo.length===D.campo.length;guardar(D.n,t?'Marcó toda la práctica del taller. Falta su firma':null);marcas(3)});
+ h.innerHTML=`<section><h2>En el taller</h2><p>Haga esto durante el día y marque lo que ya hizo.</p><div class="campo">${D.campo.map((t,i)=>`<label><input type="checkbox" value="${i}" ${X.campo.includes(i)?'checked':''}><span>${t}</span></label>`).join('')}</div></section>`;
+ h.querySelectorAll('input').forEach(i=>i.onchange=()=>{X.campo=[...h.querySelectorAll('input:checked')].map(x=>+x.value);const t=X.campo.length===D.campo.length;guardar(D.n,t?'Marcó toda la práctica del taller':null);marcas(3)});
  seguir(h,4);
 }
 
@@ -301,7 +305,7 @@ function examen(h,min){
  function fin(tiempo){
   if(at.fin)return;parar();at.fin=1;at.ok=ok;at.dur=Math.round((Date.now()-t0)/1000);at.pasa=ok>=min;if(tiempo)at.tiempo=1;const antes=vd.pasa;if(at.pasa)vd.pasa=true;
   guardar(dia,at.pasa?(antes?'Repitió y pasó':'PASÓ')+` el examen: ${ok} de ${Q.length}`:`No pasó el examen: ${ok} de ${Q.length}`);enExamen=null;marcas(4);
-  h.innerHTML=`<section><div class="nota-g">${ok} / ${Q.length}</div><h2>${at.pasa?(D.final?'Pasó el examen final':'Lección aprobada'):tiempo?'Se acabó el tiempo':'Todavía no'}</h2><p>${at.pasa?(P.firmas[dia]?'Ya tiene la firma de su entrenador.':'Ya puso otra fila en su techo. Falta la firma de su entrenador en la práctica.'):`Necesita ${min} de ${Q.length}. Repase la lección y pruebe otra vez.`}</p></section>`;
+  h.innerHTML=`<section><div class="nota-g">${ok} / ${Q.length}</div><h2>${at.pasa?(D.final?'Pasó el examen final':'Lección aprobada'):tiempo?'Se acabó el tiempo':'Todavía no'}</h2><p>${at.pasa?'Ya puso otra fila en su techo.':`Necesita ${min} de ${Q.length}. Repase la lección y pruebe otra vez.`}</p></section>`;
   if(at.fallo.length){const s=el('section');s.append(el('h3',null,'Repase esto'));const u=el('ul');at.fallo.forEach(t=>u.append(el('li',null,t)));s.append(u);h.append(s)}
   const f=el('div','fin'),a=el('button','btn',at.pasa?'Seguir con el día':'Volver a la lección'),b=el('button','btn sec','Tomar el examen otra vez');a.onclick=()=>at.pasa?location.hash=semDe(Math.max(0,diaDeLec(dia))).id:ir(0);b.onclick=()=>ir(4);f.append(a,b);h.append(f);
  }
