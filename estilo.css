@@ -8,12 +8,13 @@ p{margin:8px 0;max-width:66ch}ul,ol{margin:8px 0;padding-left:24px;max-width:66c
 button,input,select{font:inherit;color:inherit}a{color:var(--goldink)}
 :focus-visible{outline:3px solid var(--gold);outline-offset:2px}main:focus{outline:0}
 [hidden]{display:none!important}
+textarea{width:100%;font:inherit;color:inherit;background:var(--bg);border:2px solid var(--line);border-radius:10px;padding:12px 14px;margin:6px 0 12px;display:block}
 .btn{min-height:48px;padding:10px 22px;border:0;border-radius:10px;background:var(--gold);color:#1b1a18;font-weight:700;cursor:pointer}
 .btn.sec{background:transparent;color:var(--ink);border:2px solid var(--line)}.btn:disabled{opacity:.4;cursor:default}
 .chico{min-height:44px;padding:4px 12px;border:1px solid #57534b;border-radius:8px;background:transparent;color:#f3f0ea;font-size:15px;cursor:pointer}
 .barra{background:var(--dark);color:#f3f0ea;display:flex;align-items:center;gap:12px;padding:10px 16px}
 .marca img{height:46px;width:auto;display:block}#estado{margin-left:auto;font-size:14px;color:#cfc8bb;text-align:right}
-@media(max-width:480px){.pasos button{padding:6px 5px;font-size:14.5px}.pasos div{padding:0 4px}}
+@media(max-width:480px){.pasos button{padding:6px 4px;font-size:14px}.pasos div{padding:0 4px}}
 .cargando,.centro{max-width:1080px;margin:0 auto;padding:24px 16px 64px}
 /* portada */
 .portada{background:var(--dark);color:#f3f0ea}.portada>div{max-width:1080px;margin:0 auto;padding:18px 16px 0;display:grid;gap:14px}

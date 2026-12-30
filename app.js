@@ -23,7 +23,7 @@ function juntar(a,b){             // une lo del aparato con lo de la oficina sin
  if(!a)return b;if(!b)return a;
  const q=[...a.q||[]];for(const x of b.q||[]){const i=q.findIndex(y=>y.at===x.at);if(i<0)q.push(x);else if(x.ok!=null)q[i]=x}
  q.sort((x,y)=>x.at-y.at);
- return {...a,...b,op:Math.min(a.op||Infinity,b.op||Infinity)||0,sec:Math.max(a.sec||0,b.sec||0),q,campo:[...new Set([...a.campo||[],...b.campo||[]])],j:Math.max(a.j||0,b.j||0),caso:a.caso??b.caso,lec:a.lec||b.lec,pasa:!!(a.pasa||b.pasa)};
+ return {...a,...b,op:Math.min(a.op||Infinity,b.op||Infinity)||0,sec:Math.max(a.sec||0,b.sec||0),q,campo:[...new Set([...a.campo||[],...b.campo||[]])],j:Math.max(a.j||0,b.j||0),caso:a.caso??b.caso,lec:a.lec||b.lec,resp:(b.resp?.at||0)>=(a.resp?.at||0)?b.resp||a.resp:a.resp,pasa:!!(a.pasa||b.pasa)};
 }
 function guardar(n,ev){
  if(!P)return;const d=diaDe(n);d.ult=Date.now();if(ev)(P.pend[n]??=[]).push({at:Date.now(),t:ev});else P.pend[n]??=[];
@@ -119,7 +119,7 @@ function verDia(n){
  app.querySelectorAll('.pasos button').forEach(b=>b.onclick=()=>{if(enExamen&&!enExamen.fin)return;ir(+b.dataset.p)});
  ir(X.pasa?0:X.campo.length||X.caso!=null?3:X.j!=null?2:X.lec?1:0,true);
 }
-function marcas(k){const h=[X.lec,X.j!=null,X.caso!=null,X.campo.length===D.campo.length,X.pasa];app.querySelectorAll('.pasos button').forEach((b,i)=>{b.classList.toggle('hecho',!!h[i]);i===k?b.setAttribute('aria-current','step'):b.removeAttribute('aria-current')})}
+function marcas(k){const h=[X.lec,X.j!=null,X.caso!=null&&(!D.abierta||!!X.resp),X.campo.length===D.campo.length,X.pasa];app.querySelectorAll('.pasos button').forEach((b,i)=>{b.classList.toggle('hecho',!!h[i]);i===k?b.setAttribute('aria-current','step'):b.removeAttribute('aria-current')})}
 function ir(k,prim){
  voz.parar();const h=$('.hoja');h.innerHTML='';[verLec,verJuego,verCaso,verCampo,verExamen][k](h);marcas(k);
  if(!prim)scrollTo(0,$('.dcab').offsetHeight+$('.barra').offsetHeight);
@@ -179,6 +179,9 @@ function verCaso(h){
  const s=el('section'),k=D.caso;s.innerHTML=`<h2>${k.t}</h2><p class="preg">${k.x}</p>`;const c=el('div');s.append(c);h.append(s);
  const o=el('div','ops'),m=el('div');c.append(o,m);let pr=true;
  mezcla(k.o).forEach(([t,ok,w])=>{const b=el('button','op',t);b.onclick=()=>{m.innerHTML='';b.classList.add(ok?'ok':'no');b.disabled=true;aviso(m,ok,w,ok?'Buena decisión.':'Piénselo otra vez.');if(pr){pr=false;if(X.caso==null){X.caso=ok;guardar(D.n,'Caso: '+(ok?'bien a la primera':'eligió “'+t+'”'));marcas(2)}}if(ok)o.querySelectorAll('button').forEach(x=>x.disabled=true)};o.append(b)});
+ if(D.abierta){const a=el('section');a.innerHTML=`<h2>Con sus palabras</h2><label class="preg" for="resp">${D.abierta}</label><p class="cont">Puede usar el micrófono de su teclado. No hay calificación automática: la oficina lee su respuesta.</p><textarea id="resp" rows="6" maxlength="1200"></textarea>`;
+  const t=$('textarea',a),b=el('button','btn'),m=el('div');t.value=X.resp?.t||ls.get('hre-borr-'+P.c+D.n)||'';const pin=()=>{b.textContent=X.resp?'Guardar cambios':'Mandar respuesta';b.disabled=t.value.trim().length<15||t.value.trim()===X.resp?.t};pin();
+  t.oninput=()=>{ls.set('hre-borr-'+P.c+D.n,t.value);pin()};b.onclick=()=>{X.resp={t:t.value.trim(),at:Date.now()};ls.del('hre-borr-'+P.c+D.n);guardar(D.n,'Contestó la pregunta abierta');m.innerHTML='';aviso(m,true,'La oficina la va a leer.','Respuesta guardada.');pin();marcas(2)};a.append(b,m);h.append(a)}
  seguir(h,3);
 }
 function verCampo(h){
@@ -190,6 +193,7 @@ function verCampo(h){
 /* ---------- examen ---------- */
 function preguntas(){const p=mezcla(D.quiz);if(!D.final)return p;const r=mezcla(DIAS.slice(0,9).flatMap(d=>d.quiz.map(q=>({...q,d:d.n}))));return mezcla([...p,...r.slice(0,14)])}
 function verExamen(h){
+ if(D.abierta&&!X.resp&&!P.maestro){h.innerHTML='<section><h2>Falta una respuesta</h2><p>Antes del examen, conteste la pregunta “Con sus palabras”.</p></section>';seguir(h,2,'Ir a la pregunta');return}
  const de=D.final?20:D.quiz.length,min=D.todo?de:Math.ceil(de*.8),u=X.q[X.q.length-1];
  h.innerHTML=`<section><h2>${D.final?'Examen final':'Examen del día'}</h2><div class="caja"><ul><li>${de} preguntas, ${mmss(de*SEG)} minutos.</li><li>${D.todo?'Hay que contestar todas bien. Es seguridad.':`Pasa con ${min} de ${de}.`}</li><li>Puede repetirlo las veces que necesite. La oficina ve cada intento.</li><li>Conteste usted solo, sin salir de esta página.</li></ul>${X.pasa?`<div class="res ok"><b>Ya aprobó este examen.</b>${fecha(X.q.find(q=>q.pasa).at)}</div>`:u?.ok!=null?`<div class="res no"><b>Último intento: ${u.ok} de ${u.de}.</b>Repase la lección y pruebe otra vez.</div>`:''}<button class="btn" id="ya">${X.q.length?'Tomar otra vez':'Empezar el examen'}</button></div></section>`;
  $('#ya').onclick=()=>examen(h,min);
