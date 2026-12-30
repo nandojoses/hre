@@ -1,5 +1,7 @@
 /** Entrenamiento del crew: guarda el progreso en esta hoja y avisa por correo.
- *  Instalación: ver INSTALAR.md. Función que se corre una vez: configurar */
+ *  Instalación: ver INSTALAR.md. Función que se corre una vez: configurar
+ *  Solo puede usar esta hoja, ninguna otra:
+ *  @OnlyCurrentDoc */
 const HOJAS = {
   t: ['Trabajadores', ['Código','Nombre','Puesto','Activo','Empezó','Última actividad','Días aprobados'].concat(diez_('Día '))],
   f: ['Firmas', ['Código','Nombre'].concat(diez_('Firma día '), ['Llega a tiempo y listo','Sigue seguridad solo','Carga y trabaja en techo','Cuida la casa','Sigue instrucciones','Notas'])],
