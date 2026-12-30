@@ -7,7 +7,7 @@ arnes:{...YT_A,de:3914,a:4072,t:"Cómo se pone el arnés y dónde va el ancla",p
   [4030,"¿A qué atornilló el ancla?",["Al truss, a través de la madera del techo","Solo al plywood","Al gutter"],"El plywood solo no aguanta una caída. Los tornillos tienen que llegar al truss o rafter."],
   [4056,"La cuerda trae una parte envuelta en plástico. ¿Para qué sirve?",["Se abre en una caída y absorbe el golpe","Para que se vea nueva","Para guardar los clavos"],"No le quite la envoltura. Si ya se abrió, ese equipo no se vuelve a usar."]]},
 pistola:{...YT_A,de:449,a:608,t:"Cómo se carga y se ajusta la pistola de clavos",p:[
-  [563,"Él no lo menciona, pero usted sí lo hace siempre. ¿Qué hace antes de cargar o destrabar la pistola?",["Desconecto la manguera de aire","Subo la presión","Aprieto el gatillo para probar"],"Sin aire no hay disparo. Es regla en nuestro crew, aunque en un video no la vea."],
+  [563,"Él no lo menciona, pero usted sí lo hace siempre. ¿Qué hace antes de cargar o desatorar la pistola?",["Desconecto la manguera de aire","Subo la presión","Aprieto el gatillo para probar"],"Sin aire no hay disparo. Es regla en nuestro crew, aunque en un video no la vea."],
   [600,"Hace calor y los clavos atraviesan el shingle. ¿Qué se ajusta?",["La presión del compresor y después la profundidad de la pistola","El color de los shingles","Nada, se tapan con la otra fila"],"Primero baje la presión. Si sigue igual, ajuste la profundidad en la pistola."]]},
 underlayment:{...YT_A,de:23,a:448,t:"Underlayment, ice & water y por qué el clavo lleva tapa",p:[
   [108,"¿Para qué lleva una tapa el clavo del underlayment?",["Para sujetar más superficie y que el viento no lo rompa","Para que se vea desde la calle","Para que pese más"],"Un clavo solo aprieta un puntito. La tapa de 1 pulgada reparte la fuerza."],
@@ -41,8 +41,8 @@ ridge:{...YT_A,de:3054,a:3904,t:"El corte del ridge, el vent y los caps",p:[
   [3743,"¿Por qué clava este vent con martillo y no con pistola?",["Porque la pistola puede atravesar el plástico","Porque hace menos ruido","Porque los clavos son de otro color"],"Use también los clavos largos que vienen con el vent, si el fabricante los pide."]]},
 boot:{...YT_A,de:2409,a:2716,t:"Cómo se instala un pipe boot",p:[
   [2536,"La base del pipe boot, ¿dónde va?",["Encima del shingle de abajo y debajo de los de arriba","Debajo de todos los shingles","Encima de todos los shingles"],"Es la misma idea de siempre: la pieza de arriba tapa a la de abajo."],
-  [2550,"¿Por qué clava el boot a mano?",["Para no dañar la base con la pistola","Porque se acabó el aire","Para que tarde más"],"Una base rajada gotea aunque sea nueva."],
-  [2715,"¿Para qué amarra una bolsa de basura al techo?",["Para que los recortes no vuelen al patio","Para sentarse","Para guardar los clavos buenos"],"El patio del cliente y el del vecino también son parte del trabajo."]]},
+  [2550,"¿Por qué clava el boot a mano?",["Para no dañar la base con la pistola","Porque se acabó el aire","Para que tarde más"],"Una base quebrada gotea aunque sea nueva."],
+  [2715,"¿Para qué amarra una bolsa de basura al techo?",["Para que los recortes no vuelen a la yarda","Para sentarse","Para guardar los clavos buenos"],"La yarda del cliente y la del vecino también son parte del trabajo."]]},
 dia:{id:"FVO0u-g0IaM",por:"Roofing First Person",de:0,a:925,t:"Un techo completo en un día, visto desde los ojos del roofer",p:[
   [40,"Usted va a subir. ¿Qué revisa primero?",["Cables arriba, piso firme, distancia 4 a 1 y 3 pies arriba del eave","Solo que la escalera sea larga","Nada, si otro ya subió"],"Lo aprendió en el día 2. Se revisa cada vez que se mueve la escalera."],
   [135,"Ya se ve la madera. ¿Qué busca?",["Madera oscura, blanda o con hoyos, y clavos salidos","El color de la madera","La marca de los shingles viejos"],"Si encuentra daño: pare, tome foto y avise."],
