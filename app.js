@@ -23,7 +23,7 @@ function juntar(a,b){             // une lo del aparato con lo de la oficina sin
  if(!a)return b;if(!b)return a;
  const q=[...a.q||[]];for(const x of b.q||[]){const i=q.findIndex(y=>y.at===x.at);if(i<0)q.push(x);else if(x.ok!=null)q[i]=x}
  q.sort((x,y)=>x.at-y.at);
- return {...a,...b,op:Math.min(a.op||Infinity,b.op||Infinity)||0,sec:Math.max(a.sec||0,b.sec||0),q,campo:[...new Set([...a.campo||[],...b.campo||[]])],j:Math.max(a.j||0,b.j||0),caso:a.caso??b.caso,lec:a.lec||b.lec,resp:(b.resp?.at||0)>=(a.resp?.at||0)?b.resp||a.resp:a.resp,pasa:!!(a.pasa||b.pasa)};
+ return {...a,...b,op:Math.min(a.op||Infinity,b.op||Infinity)||0,sec:Math.max(a.sec||0,b.sec||0),q,campo:[...new Set([...a.campo||[],...b.campo||[]])],j:Math.max(a.j||0,b.j||0),vid:{...a.vid,...b.vid},caso:a.caso??b.caso,lec:a.lec||b.lec,resp:(b.resp?.at||0)>=(a.resp?.at||0)?b.resp||a.resp:a.resp,pasa:!!(a.pasa||b.pasa)};
 }
 function guardar(n,ev){
  if(!P)return;const d=diaDe(n);d.ult=Date.now();if(ev)(P.pend[n]??=[]).push({at:Date.now(),t:ev});else P.pend[n]??=[];
@@ -107,9 +107,11 @@ function bloque(b){
  if(b.tabla)h+=`<dl>${b.tabla.map(t=>`<div><dt>${t[0]}</dt><dd>${t[1]}</dd></div>`).join('')}</dl>`;
  if(b.si)h+=`<div class="sino"><div class="s"><b>Sí</b>${lista('ul',b.si)}</div><div class="n"><b>No</b>${lista('ul',b.no)}</div></div>`;
  if(b.alto)h+=`<p class="alto">${b.alto}</p>`;if(b.ej)h+=`<p class="ej"><b>En nuestro trabajo:</b> ${b.ej}</p>`;
+ if(b.video)h+=`<div class="video" data-v="${b.video}"></div>`;
+ if(b.enl)h+=b.enl.map(v=>`<div class="enl"><a href="https://www.facebook.com/share/r/${v[0]}/" target="_blank" rel="noopener">${v[1]}</a><p>${v[2]}</p><details><summary>${v[3]}</summary><p>${v[4]}</p></details></div>`).join('')+'<p class="cont">Los videos se abren en Facebook y están en inglés. Si le pide entrar a una cuenta, cierre esa ventana y siga viendo.</p>';
  return h+'</section>';
 }
-const texto=d=>[`Día ${d.n}. ${d.t}. ${d.meta}`,...d.leccion.flatMap(b=>[b.h+'.',...(b.nums||[]).map(n=>n[0].replace(' : ',' a ')+': '+n[1]+'.'),...(b.p||[]),...(b.ul||[]),...(b.ol||[]).map((x,i)=>(i+1)+'. '+x),...(b.tabla||[]).map(t=>t[0]+': '+t[1]+'.'),...(b.si?['Sí: '+b.si.join('. '),'No: '+b.no.join('. ')]:[]),...(b.alto?[b.alto]:[]),...(b.ej?[b.ej]:[])])];
+const texto=d=>[`Día ${d.n}. ${d.t}. ${d.meta}`,...d.leccion.flatMap(b=>[b.h.replace(/<[^>]+>/g,'')+'.',...(b.nums||[]).map(n=>n[0].replace(' : ',' a ')+': '+n[1]+'.'),...(b.p||[]),...(b.ul||[]),...(b.ol||[]).map((x,i)=>(i+1)+'. '+x),...(b.tabla||[]).map(t=>t[0]+': '+t[1]+'.'),...(b.si?['Sí: '+b.si.join('. '),'No: '+b.no.join('. ')]:[]),...(b.enl||[]).map(v=>v[1]+'. '+v[2]),...(b.alto?[b.alto]:[]),...(b.ej?[b.ej]:[])])];
 
 /* ---------- día ---------- */
 let D=null,X=null,enExamen=null,tic=0;
@@ -121,17 +123,61 @@ function verDia(n){
 }
 function marcas(k){const h=[X.lec,X.j!=null,X.caso!=null&&(!D.abierta||!!X.resp),X.campo.length===D.campo.length,X.pasa];app.querySelectorAll('.pasos button').forEach((b,i)=>{b.classList.toggle('hecho',!!h[i]);i===k?b.setAttribute('aria-current','step'):b.removeAttribute('aria-current')})}
 function ir(k,prim){
- voz.parar();const h=$('.hoja');h.innerHTML='';[verLec,verJuego,verCaso,verCampo,verExamen][k](h);marcas(k);
+ voz.parar();apagar();const h=$('.hoja');h.innerHTML='';[verLec,verJuego,verCaso,verCampo,verExamen][k](h);marcas(k);
  if(!prim)scrollTo(0,$('.dcab').offsetHeight+$('.barra').offsetHeight);
 }
 const seguir=(h,k,t)=>{const f=el('div','fin'),b=el('button','btn',t||'Seguir: '+PRACT[k]);b.onclick=()=>ir(k);f.append(b);h.append(f);return b};
 function verLec(h){
  h.innerHTML=`<div class="meta"><b>Al final de hoy va a:</b> ${D.meta.charAt(0).toLowerCase()+D.meta.slice(1)}</div>${voz.ok?'<p><button class="btn sec" id="oir">Escuchar la lección</button></p>':''}${D.leccion.map(bloque).join('')}`;
+ h.querySelectorAll('.video').forEach(v=>verVideo(v,v.dataset.v));
  const o=$('#oir');if(o)o.onclick=()=>o.dataset.on?voz.parar():voz.leer(texto(D),o);
  const b=seguir(h,1,'Ya la leí. Ir a la práctica');b.addEventListener('click',()=>{if(!X.lec){X.lec=true;guardar(D.n);marcas(1)}},true);
 }
 document.addEventListener('click',e=>{const b=e.target.closest('figure button');if(!b)return;const d=$('#foto');$('img',d).src='img/'+b.dataset.f;$('img',d).alt=b.dataset.t;$('p',d).textContent=b.dataset.t;d.showModal()});
 $('#foto').addEventListener('click',e=>{if(e.target.tagName!=='IMG')$('#foto').close()});
+
+/* ---------- videos con paradas ---------- */
+let yt=null,vivos=[];                    // reproductores abiertos en esta pantalla
+const apagar=()=>{vivos.forEach(v=>v());vivos=[]};
+const cargarYT=()=>yt||(yt=new Promise((ok,no)=>{const mal=()=>{yt=null;no()};if(window.YT?.Player)return ok();window.onYouTubeIframeAPIReady=ok;const s=el('script');s.src='https://www.youtube.com/iframe_api';s.onerror=mal;document.head.append(s);setTimeout(()=>window.YT?.Player||mal(),9000)}));
+function verVideo(c,k){
+ const v=VIDEOS[k],dia=D.n,mio=X,N=v.p.length,min=Math.max(1,Math.round((v.a-v.de)/60)),url=`https://www.youtube.com/watch?v=${v.id}&t=${v.de}s`;
+ const g=()=>mio.vid?.[k];
+ function portada(){
+  c.innerHTML='';c.append(el('b','vt',v.t),el('p','cont',`${v.por} · ${min} min · se detiene ${N} veces para preguntarle`));
+  if(g()?.f)c.append(el('p','st ok',`Ya lo vio: ${g().b} de ${N} bien a la primera`));
+  if(v.dob){const p=el('p','dob');p.innerHTML='Para oírlo en español, toque el engrane del video, después <b>Pista de audio</b> y <b>Español (US)</b>. Normalmente solo lo hace la primera vez.';c.append(p)}else c.append(el('p','dob','Este video no tiene voz. Solo mire.'));
+  const b=el('button','btn',g()?.f?'Ver otra vez':'Ver el video');b.onclick=abrir;c.append(b);
+ }
+ async function abrir(){
+  voz.parar();apagar();c.innerHTML='';const caja=el('div','yt'),hueco=el('div'),q=el('div','vq');caja.append(hueco);c.append(el('b','vt',v.t),caja,q);q.append(el('p','cont','Abriendo el video…'));
+  let i=0,bien=0,pl=null,iv=0,alto=false,muerto=false;const cerrar=()=>{if(muerto)return;muerto=true;clearInterval(iv);try{pl?.destroy()}catch(e){}};
+  vivos.push(()=>{cerrar();if(c.isConnected)portada()});
+  const cuenta=()=>{q.innerHTML='';q.append(el('p','cont',i<N?`Pregunta ${i+1} de ${N} más adelante. Ponga atención.`:'Ya contestó todo. Vea el final.'))};
+  const listo=()=>{cerrar();const antes=g();(mio.vid??={})[k]={b:Math.max(bien,antes?.b||0),f:1};guardar(dia,`Video “${v.t}”: ${bien} de ${N} bien a la primera`);portada()};
+  function parada(luego){
+   const [t,x,ops,w]=v.p[i],o=mezcla(ops),ok=o.indexOf(ops[0]);let pr=true;alto=true;q.innerHTML='';q.append(el('p','cont',`Pregunta ${i+1} de ${N}`),el('p','preg',x));const z=el('div','ops'),m=el('div');q.append(z,m);
+   o.forEach((s,j)=>{const b=el('button','op',s);b.onclick=()=>{m.innerHTML='';const si=j===ok;b.classList.add(si?'ok':'no');b.disabled=true;aviso(m,si,si?w:'Intente otra vez.',si?'Correcto.':'Todavía no.');
+    if(si){if(pr)bien++;z.querySelectorAll('button').forEach(y=>y.disabled=true);i++;const n=el('button','btn',luego&&i>=N?'Terminar':'Seguir');n.onclick=()=>{alto=false;luego?luego():(cuenta(),pl.playVideo())};m.append(n);n.scrollIntoView({block:'nearest'})}pr=false};z.append(b)});
+   if(!luego){const r=el('button','btn sec','Ver otra vez esta parte');r.onclick=()=>{alto=false;const d=i?v.p[i-1][0]:v.de;q.innerHTML='';q.append(el('p','cont','Repitiendo esta parte…'));pl.seekTo(Math.max(d,t-45),true);pl.playVideo()};q.append(r)}
+   q.scrollIntoView({block:'nearest',behavior:'smooth'});
+  }
+  function sinVideo(){                   // sin reproductor: enlace y las mismas preguntas
+   if(muerto)return;cerrar();caja.remove();c.querySelector('.vq').before(Object.assign(el('p'),{innerHTML:`El video no se pudo abrir aquí. <a href="${url}" target="_blank" rel="noopener">Ábralo en YouTube</a>, véalo hasta el minuto ${mmss(v.a)} y conteste abajo.`}));
+   const sig=()=>i<N?parada(sig):listo();sig();
+  }
+  try{await cargarYT()}catch(e){return sinVideo()}
+  if(muerto||!c.isConnected)return;
+  pl=new YT.Player(hueco,{videoId:v.id,width:'100%',height:'100%',playerVars:{hl:'es-US',cc_lang_pref:'es',playsinline:1,rel:0,fs:0,start:v.de},events:{onReady:()=>{cuenta();pl.playVideo()},onError:sinVideo}});
+  iv=setInterval(()=>{
+   if(muerto||!pl.getCurrentTime)return;const t=pl.getCurrentTime(),anda=pl.getPlayerState?.()===1;
+   if(alto){if(anda)pl.pauseVideo();return}
+   if(i<N&&t>=v.p[i][0]){pl.pauseVideo();if(t>v.p[i][0]+3)pl.seekTo(v.p[i][0],true);parada();return}
+   if(i>=N&&(t>=v.a||pl.getPlayerState?.()===0)){pl.pauseVideo?.();listo()}
+  },400);
+ }
+ portada();
+}
 
 /* ---------- juegos ---------- */
 function verJuego(h){
@@ -224,7 +270,7 @@ function examen(h,min){
 setInterval(()=>{if(!D||!X||document.hidden||!P)return;X.sec=(X.sec||0)+5;if(++tic%12===0)guardar(D.n)},5000);
 addEventListener('pagehide',()=>{if(D&&P)ls.set(clave(P.c),P)});
 function ruta(){
- voz.parar();if(enExamen){enExamen.parar();enExamen=null}if(D&&P)guardar(D.n);D=X=null;
+ voz.parar();apagar();if(enExamen){enExamen.parar();enExamen=null}if(D&&P)guardar(D.n);D=X=null;
  const n=+(location.hash.match(/^#dia-(\d+)$/)||[])[1];
  if(P&&n>=1&&n<=10&&abierto(n)){verDia(n);$('#salir').hidden=true}else inicio();scrollTo(0,0);
 }
