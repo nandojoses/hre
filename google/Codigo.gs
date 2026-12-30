@@ -2,10 +2,10 @@
  *  Instalación: ver INSTALAR.md. Función que se corre una vez: configurar
  *  Solo puede usar esta hoja, ninguna otra:
  *  @OnlyCurrentDoc */
-/* Números que manda la página: 1 a 10 = lecciones, 11 a 13 = especialidad del puesto, 14 y 15 = metal, 21 a 25 = horas de lunes a viernes, 26 = horas del día de metal */
-const SEMANA_ = ['Lunes','Martes','Miércoles','Jueves','Viernes'], METAL_ = 'Metal';
+/* Números que manda la página: 1 a 10 = lecciones, 11 a 13 = especialidad del puesto, 14 y 15 = metal, 21 a 25 = horas de lunes a viernes */
+const SEMANA_ = ['Lunes','Martes','Miércoles','Jueves','Viernes'], CREWS_ = ['Metal','Shingle','Ambos'];
 const HOJAS = {
-  t: ['Trabajadores', ['Código','Nombre','Puesto','Activo','Empezó','Última actividad','Lecciones aprobadas'].concat(diez_('Lección '), ['Especialidad'], SEMANA_.map(d => d + ' (horas)'), ['Total de 40 horas', 'Metal 1', 'Metal 2', 'Metal (horas)'])],
+  t: ['Trabajadores', ['Código','Nombre','Puesto','Crew','Activo','Empezó','Última actividad','Lecciones aprobadas'].concat(diez_('Lección '), ['Especialidad'], SEMANA_.map(d => d + ' (horas)'), ['Total de 40 horas', 'Metal 1', 'Metal 2'])],
   f: ['Firmas', ['Código','Nombre'].concat(diez_('Firma lección '), ['Firma especialidad', 'Firma metal', 'Llega a tiempo y listo','Sigue seguridad solo','Carga y trabaja en techo','Cuida la casa','Sigue instrucciones','Notas'])],
   a: ['Actividad', ['Fecha','Nombre','Lección o día','Qué pasó','Detalle']],
   r: ['Respuestas', ['Código','Fecha','Nombre','Lección','Respuesta','Buena señal','Señal de alerta','Calificación (1 a 5)','Notas']],
@@ -73,6 +73,15 @@ function configurar() {
 
 /* Pasa una hoja de la versión de diez días a la de una semana, sin tocar lo guardado */
 function actualizar_() {
+  const t = hoja_('t');
+  if (t.getRange(1, 4).getValue() !== 'Crew') {
+    t.insertColumnBefore(4);
+    t.getRange(1, 4).setValue('Crew');
+    const u = t.getLastRow();
+    if (u > 1) t.getRange(2, 4, u - 1, 1).clearDataValidations().setValues(t.getRange(2, 3, u - 1, 1).getValues().map(x => [x[0] === PUESTOS_[3] ? 'Ambos' : 'Metal']));
+  }
+  if (t.getMaxColumns() >= 28 && t.getRange(1, 28).getValue() === 'Metal (horas)') t.deleteColumn(28);
+  if (t.getLastRow() > 1) listaCrew_(2, t.getLastRow() - 1);
   const f = hoja_('f');
   [[13, 'Firma especialidad'], [14, 'Firma metal']].forEach(x => {
     if (f.getRange(1, x[0]).getValue() === x[1]) return;
@@ -82,17 +91,23 @@ function actualizar_() {
   });
   Object.keys(HOJAS).forEach(k => ancho_(hoja_(k), HOJAS[k][1].length).getRange(1, 1, 1, HOJAS[k][1].length).setValues([HOJAS[k][1]]).setFontWeight('bold').setBackground('#1e1e1c').setFontColor('#ffffff'));
 }
+function listaCrew_(fila, cuantas) {
+  hoja_('t').getRange(fila, 4, cuantas, 1).setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(CREWS_, true).setAllowInvalid(false).build());
+}
+/* Busca cada columna de Trabajadores por su título */
+function cols_() { const h = hoja_('t'), r = {}; h.getRange(1, 1, 1, h.getMaxColumns()).getValues()[0].forEach((x, i) => { if (x) r[x] = i + 1; }); return r; }
 function ancho_(h, n) { const m = h.getMaxColumns(); if (m < n) h.insertColumnsAfter(m, n - m); return h; }
-function lugar_(d) { return d === 26 ? METAL_ : d > 20 ? SEMANA_[d - 21] : d > 13 ? 'Metal ' + (d - 13) : d > 10 ? 'Especialidad' : d; }
+function lugar_(d) { return d > 20 ? SEMANA_[d - 21] : d > 13 ? 'Metal ' + (d - 13) : d > 10 ? 'Especialidad' : d; }
 
 function codigo_() {
   const L = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', b = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, Utilities.getUuid());
   let c = ''; for (let i = 0; i < 6; i++) c += L[(b[i] + 256) % 256 % L.length]; return c;
 }
-function alta_(nombre, puesto, c) {
+function alta_(nombre, puesto, c, crew) {
   const t = hoja_('t'), f = hoja_('f');
-  t.appendRow([c, limpio_(nombre), puesto, true, '', '', 0].concat(HOJAS.t[1].slice(7).map(() => '')));
-  t.getRange(t.getLastRow(), 4).insertCheckboxes();
+  t.appendRow([c, limpio_(nombre), puesto, crew || 'Ambos', true, '', '', 0].concat(HOJAS.t[1].slice(8).map(() => '')));
+  t.getRange(t.getLastRow(), 5).insertCheckboxes();
+  listaCrew_(t.getLastRow(), 1);
   f.appendRow([c, limpio_(nombre)].concat(diez_('').map(() => false), [false, false, '', '', '', '', '', '']));
   f.getRange(f.getLastRow(), 3, 1, 12).insertCheckboxes();
 }
@@ -101,8 +116,10 @@ function agregarTrabajador() {
   if (n.getSelectedButton() !== ui.Button.OK || !n.getResponseText().trim()) return;
   const p = ui.prompt('Puesto: escriba 1, 2 o 3', '1 = Ayudante / Laborer\n2 = Instalador\n3 = Técnico de servicio y reparación', ui.ButtonSet.OK_CANCEL);
   if (p.getSelectedButton() !== ui.Button.OK) return;
+  const k = ui.prompt('Crew: escriba 1, 2 o 3', '1 = Metal\n2 = Shingle\n3 = Ambos', ui.ButtonSet.OK_CANCEL);
+  if (k.getSelectedButton() !== ui.Button.OK) return;
   const c = codigo_();
-  alta_(n.getResponseText().trim(), PUESTOS_[Math.min(3, Math.max(1, +p.getResponseText() || 1)) - 1], c);
+  alta_(n.getResponseText().trim(), PUESTOS_[Math.min(3, Math.max(1, +p.getResponseText() || 1)) - 1], c, CREWS_[Math.min(3, Math.max(1, +k.getResponseText() || 1)) - 1]);
   ui.alert('Código de ' + n.getResponseText().trim() + ': ' + c, 'Mándele este código junto con el enlace del entrenamiento.', ui.ButtonSet.OK);
 }
 function probarCorreo() { avisar_('Prueba del entrenamiento', 'Si recibió este mensaje, los avisos funcionan.'); }
@@ -115,15 +132,16 @@ function doPost(e) {
   if (malos > 60) return json_({ ok: false, error: 'Demasiados intentos. Espere unos minutos.' });
   const c = String(o.c || '').trim().toUpperCase().slice(0, 16), n = c ? fila_('t', c) : 0;
   if (!n) { cache.put('malos', String(malos + 1), 600); return json_({ ok: false, error: 'No encontramos ese código. Revíselo o llame a la oficina.' }); }
-  const w = hoja_('t').getRange(n, 1, 1, 7).getValues()[0];
-  if (w[3] !== true) return json_({ ok: false, error: 'Este código ya no está activo. Llame a la oficina.' });
-  if (o.a === 'entrar') return json_({ ok: true, nombre: String(w[1]), puesto: w[2], maestro: w[2] === PUESTOS_[3], dias: datos_(c), firmas: firmas_(c) });
+  const T = cols_(), f = hoja_('t').getRange(n, 1, 1, hoja_('t').getMaxColumns()).getValues()[0], ver = t => T[t] ? f[T[t] - 1] : '';
+  const w = { T: T, nombre: String(ver('Nombre')), puesto: ver('Puesto'), crew: CREWS_.indexOf(ver('Crew')) < 0 ? 'Shingle' : ver('Crew'), activo: ver('Activo'), empezo: ver('Empezó'), hechas: +(ver('Lecciones aprobadas') || ver('Días aprobados')) || 0 };
+  if (w.activo !== true) return json_({ ok: false, error: 'Este código ya no está activo. Llame a la oficina.' });
+  if (o.a === 'entrar') return json_({ ok: true, nombre: w.nombre, puesto: w.puesto, crew: w.crew, maestro: w.puesto === PUESTOS_[3], dias: datos_(c), firmas: firmas_(c) });
   if (o.a === 'guardar') return guardar_(o, c, n, w);
   return json_({ ok: false, error: 'Mensaje no válido' });
 }
 
 function guardar_(o, c, n, w) {
-  const d = Math.floor(+o.d); if (!((d >= 1 && d <= 15) || (d >= 21 && d <= 26)) || !o.p || typeof o.p !== 'object') return json_({ ok: false, error: 'Lección no válida' });
+  const d = Math.floor(+o.d); if (!((d >= 1 && d <= 15) || (d >= 21 && d <= 25)) || !o.p || typeof o.p !== 'object') return json_({ ok: false, error: 'Lección no válida' });
   const lock = LockService.getScriptLock(); if (!lock.tryLock(20000)) return json_({ ok: false, error: 'Ocupado' });
   let avisos = [];
   try {
@@ -132,31 +150,31 @@ function guardar_(o, c, n, w) {
     if (txt.length > 45000) return json_({ ok: false, error: 'Demasiados datos' });
     if (nd) H.getRange(nd, 3).setValue(txt); else H.appendRow([c, d, txt]);
     const t = hoja_('t'), ahora = new Date(), q = p.q || [], hechos = q.filter(x => x.ok != null), mejor = hechos.reduce((m, x) => Math.max(m, x.ok), 0), de = hechos.length ? hechos[0].de : 0;
-    t.getRange(n, 6).setValue(ahora); if (!w[4]) t.getRange(n, 5).setValue(ahora);
+    const T = w.T, pon = (titulo, v) => T[titulo] ? t.getRange(n, T[titulo]).setValue(v) : null;
+    pon('Última actividad', ahora); if (!w.empezo) pon('Empezó', ahora);
     if (d > 20) {
-      t.getRange(n, d === 26 ? 27 : d - 2).setValue(Math.min(8, Math.max(0, +p.h || 0)));
-      t.getRange(n, 24).setValue(t.getRange(n, 19, 1, 5).getValues()[0].reduce((a, x) => a + (+x || 0), 0));
+      pon(SEMANA_[d - 21] + ' (horas)', Math.min(8, Math.max(0, +p.h || 0)));
+      pon('Total de 40 horas', SEMANA_.reduce((a, x) => a + (T[x + ' (horas)'] ? +t.getRange(n, T[x + ' (horas)']).getValue() || 0 : 0), 0));
     } else {
-    const cel = t.getRange(n, d > 13 ? d + 11 : d > 10 ? 18 : 7 + d);
-    cel.setValue(p.pasa ? `Aprobado ${mejor}/${de} · ${q.length} int. · ${min_(p.sec)}` : hechos.length ? `Va ${mejor}/${de} · ${q.length} int. · ${min_(p.sec)}` : `Leyendo · ${min_(p.sec)}`);
-    cel.setBackground(p.pasa ? '#dff1e6' : hechos.length > 2 ? '#fae3dd' : '#f8ecd3');
-    if (p.pasa && !viejo.pasa) t.getRange(n, 7).setValue((+w[6] || 0) + 1);
+      const cel = pon(d > 13 ? 'Metal ' + (d - 13) : d > 10 ? 'Especialidad' : 'Lección ' + d, p.pasa ? `Aprobado ${mejor}/${de} · ${q.length} int. · ${min_(p.sec)}` : hechos.length ? `Va ${mejor}/${de} · ${q.length} int. · ${min_(p.sec)}` : `Leyendo · ${min_(p.sec)}`);
+      if (cel) cel.setBackground(p.pasa ? '#dff1e6' : hechos.length > 2 ? '#fae3dd' : '#f8ecd3');
+      if (p.pasa && !viejo.pasa) pon('Lecciones aprobadas', w.hechas + 1);
     }
     if (p.resp && p.resp.t && (!viejo.resp || viejo.resp.t !== p.resp.t)) {
       const R = hoja_('r'), txtR = limpio_(p.resp.t), nr = filaDe_('r', c, d, 4);
       if (nr) { R.getRange(nr, 2).setValue(ahora); R.getRange(nr, 5).setValue(txtR); }
-      else R.appendRow([c, ahora, String(w[1]), d, txtR].concat(GUIA_[d] || ['', ''], ['', '']));
+      else R.appendRow([c, ahora, w.nombre, d, txtR].concat(GUIA_[d] || ['', ''], ['', '']));
     }
     const u = hechos[hechos.length - 1], ev = (Array.isArray(o.e) ? o.e : []).slice(0, 40);
     if (ev.length) {
-      const filas = ev.map(x => [new Date(Math.min(+x.at || +ahora, +ahora)), String(w[1]), lugar_(d), limpio_(x.t), /examen:/.test(String(x.t)) && u ? limpio_(detalle_(u)) : '']), A = hoja_('a');
+      const filas = ev.map(x => [new Date(Math.min(+x.at || +ahora, +ahora)), w.nombre, lugar_(d), limpio_(x.t), /examen:/.test(String(x.t)) && u ? limpio_(detalle_(u)) : '']), A = hoja_('a');
       A.getRange(A.getLastRow() + 1, 1, filas.length, 5).setValues(filas);
     }
     const antes = (viejo.q || []).filter(x => x.ok != null && !x.pasa).length, malos = hechos.filter(x => !x.pasa).length;
     const cual = d > 13 ? 'Metal ' + (d - 13) : d > 10 ? 'la especialidad' : 'la lección ' + d;
-    if (w[2] !== PUESTOS_[3]) {
-      if (p.pasa && !viejo.pasa) avisos.push([d === 10 ? `${w[1]} pasó el examen final` : `${w[1]} pasó ${cual}`, `${w[1]} (${w[2]}) pasó ${cual} con ${mejor} de ${de}, en ${q.length} intento(s).\nTiempo en la página: ${min_(p.sec)}.\n${(p.campo || []).length} tareas marcadas en el taller.\n${p.resp && p.resp.t ? '\nCon sus palabras:\n“' + String(p.resp.t).slice(0, 1200) + '”\n' : ''}\nFalta su firma: abra la pestaña Firmas y marque ${cual}.`]);
-      else if (!p.pasa && antes < 3 && malos >= 3) avisos.push([`${w[1]} necesita ayuda con ${cual}`, `${w[1]} no ha pasado el examen de ${cual} en ${malos} intentos.\n\nLo que falló la última vez:\n- ${(u.fallo || []).join('\n- ')}`]);
+    if (w.puesto !== PUESTOS_[3]) {
+      if (p.pasa && !viejo.pasa) avisos.push([d === 10 ? `${w.nombre} pasó el examen final` : `${w.nombre} pasó ${cual}`, `${w.nombre} (${w.puesto}, crew: ${w.crew}) pasó ${cual} con ${mejor} de ${de}, en ${q.length} intento(s).\nTiempo en la página: ${min_(p.sec)}.\n${(p.campo || []).length} tareas marcadas en el taller.\n${p.resp && p.resp.t ? '\nCon sus palabras:\n“' + String(p.resp.t).slice(0, 1200) + '”\n' : ''}\nFalta su firma: abra la pestaña Firmas y marque ${cual}.`]);
+      else if (!p.pasa && antes < 3 && malos >= 3) avisos.push([`${w.nombre} necesita ayuda con ${cual}`, `${w.nombre} no ha pasado el examen de ${cual} en ${malos} intentos.\n\nLo que falló la última vez:\n- ${(u.fallo || []).join('\n- ')}`]);
     }
   } finally { lock.releaseLock(); }
   avisos.forEach(a => avisar_(a[0], a[1]));

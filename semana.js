@@ -1,4 +1,4 @@
-/* La semana de 40 horas. Cada día suma 8 horas de trabajo (480 minutos) más el lonche.
+/* Las semanas de 40 horas. Cada día suma 8 horas de trabajo (480 minutos) más el lonche.
    Bloque: m=minutos, k=tipo (p página, t taller, r repaso, e examen, d descanso, c lonche),
    t=título, l=número de lección que se abre, h=qué hacer, ok=cuándo está bien, g=nota para el entrenador.
    l:"esp" abre la especialidad del puesto. por:{11,12,13}=cambia según el puesto (11 ayudante, 12 instalador, 13 técnico).
@@ -99,7 +99,7 @@ const SEMANA = [
   {m:15,k:"r",t:"Certificado y primer día en el campo",h:["Reciba su certificado firmado.","Sepa a qué hora llega el lunes, con qué crew y qué lleva."],g:"Asígnele una persona del crew para sus primeros días."}
   ]}
 ];
-/* Día extra de metal. No cuenta en las 40 horas: se da a quien va a trabajar en techos de metal. */
+/* Bloques de metal. Las semanas de Metal y Ambos los usan abajo. */
 const METAL = { id:"metal", d:"Metal", t:"Standing seam y TUFF-RIB", img:"metal-guardas.jpg", extra:true,
   meta:"Un día de 8 horas para quien ya terminó la semana y va a trabajar en techos de metal.",
   mat:["4 paneles standing seam de 4 a 6 pies, con clips y tornillos","2 paneles TUFF-RIB de 4 a 6 pies","1 rollo de high-temp ice & water y uno normal, para comparar etiquetas","Z-bars, cinta butyl, sealant y un pedazo de ridge cap","Inside y outside closures","Tornillos de madera con washer y tornillos de lap","2 snow guards con clamp para ese seam","Snips, hemming tool, drill con clutch y guantes contra cortes"],
@@ -118,12 +118,67 @@ const METAL = { id:"metal", d:"Metal", t:"Standing seam y TUFF-RIB", img:"metal-
   {m:20,k:"t",t:"Snow guards",h:["Ponga dos snow guards con la herramienta y el apriete del fabricante.","Salga y señale dónde los pondría en este edificio y por qué."],ok:"No se mueven con la mano y el seam no quedó dañado."},
   {m:10,k:"r",t:"Limpieza y firma",h:["Barra todos los pedacitos de metal.","Pida la firma de metal."]}
   ]};
+/* Tres semanas según el crew del trabajador. Lunes y martes son iguales para todos.
+   base = para que las marcas de un día no se confundan si alguien cambia de crew. */
+const con=(b,x)=>({...b,...x}), [LU,MA,MI,JU,VI]=SEMANA;
+const SEMANAS = {
+ Shingle: SEMANA,
+ Metal: [LU, MA,
+  { ...MI, base:100, img:"metal-valley.jpg", meta:"Al salir hoy deja el deck seco y protegido, listo para poner metal.",
+    mat:["Drip edge o metal del eave: 2 piezas de 10 pies por equipo, snips y guantes","1 rollo de high-temp ice & water y uno normal, para comparar etiquetas","1 rollo de underlayment sintético y cap nails","Una grapadora, solo para la prueba de jalón","Cinta larga, chalk line y manguera de agua","Una lona con tablas"],
+    b:[MI.b[0],MI.b[1],MI.b[2],MI.b[3],
+     con(MI.b[4],{t:"High-temp ice & water",h:["Lea dos etiquetas y diga cuál rollo es high-temp.","Barra y seque el deck. Pase la mano con guante: ningún clavo salido.","Ponga una pieza en el eave entre dos: alinee, despegue y alise.","Ponga una pieza centrada en el valley de práctica."],ok:"Queda sin arrugas. Una arruga se marca después en el panel."}),
+     MI.b[5],MI.b[6],MI.b[7],
+     {m:60,k:"t",t:"Cuadrar el techo",h:["Mida el eave y el ridge en los dos lados.","Cuadre con 3-4-5 y marque la línea del primer panel.","Mida las dos diagonales y compárelas.","Borre y repita. Cada uno lo hace una vez."],ok:"La línea queda a menos de 1/8 de pulgada arriba y abajo.",g:"En metal el primer panel manda. No pase al jueves con alguien que no sabe cuadrar."},
+     MI.b[9],MI.b[10],MI.b[11],MI.b[12]] },
+  { id:"jueves", d:"Jueves", t:"Standing seam", img:"metal-guardas.jpg", base:100, meta:"Al salir hoy corta, dobla, pone clips, cierra el seam y pone una Z-bar.",
+    mat:["6 paneles standing seam de 4 a 6 pies, con clips y tornillos","Muestras de 24, 26 y 29 gauge","Metal del eave y high-temp ice & water","Z-bars, cinta butyl, sealant y ridge cap","Snips, hemming tool, drill con clutch y guantes contra cortes","1 boot flexible para metal"],
+    b:[
+     {m:20,k:"r",t:"Repaso del miércoles",h:["Cuadre el techo de práctica con 3-4-5.","Diga cuándo no se sube a un techo de metal."],ok:"Menciona metal mojado, hielo y viento."},
+     con(METAL.b[1],{m:75}), METAL.b[2], METAL.b[3], METAL.b[4],
+     {m:40,k:"t",t:"Metal del eave y primera línea",h:["Ponga el metal del eave derecho.","Ponga el high-temp ice & water.","Marque la línea del primer panel."],ok:"La línea está cuadrada con el eave.",g:"Deje todo listo. Después del lonche empiezan los paneles."},
+     METAL.b[6],
+     {m:75,k:"t",t:"Paneles y clips",h:["Enganche el primer panel en el eave y ponga sus clips.","Cierre dos paneles más. Mida arriba y abajo cada vez.","Desármelos y repita. Cambien de puesto."],ok:"Las medidas de arriba y abajo son iguales, con menos de 1/8 de pulgada de diferencia.",g:"Use la distancia entre clips del manual del panel que ustedes compran."},
+     con(METAL.b[10],{m:75}), METAL.b[9],
+     {m:30,k:"t",t:"Un tubo en el metal",h:["Marque un tubo que pase por la parte plana del panel.","Ponga el boot flexible con sealant debajo y tornillos con washer.","Mójelo con la manguera."],ok:"No entra agua y el boot no toca ningún seam."},
+     {m:15,k:"r",t:"Limpieza y firma",h:["Barra todos los pedacitos de metal.","Pida la firma de metal si ya hizo todo lo de Metal 1."]}] },
+  { ...VI, base:100, t:"TUFF-RIB y las pruebas", img:"metal-rojo.jpg", meta:"Hoy pone TUFF-RIB y snow guards, y demuestra lo que aprendió en la semana.",
+    mat:["2 paneles TUFF-RIB de 4 a 6 pies por equipo","Inside y outside closures","Tornillos de madera con washer y tornillos de lap","4 snow guards con clamp para ese seam","30 clavos pintados para esconder","8 a 10 fotos con errores, y una hoja por persona para calificar","Certificados listos para firmar"],
+    b:[VI.b[0], METAL.b[7], METAL.b[8], VI.b[3],
+     con(METAL.b[11],{m:30}), con(VI.b[4],{}), VI.b[5], VI.b[6], VI.b[7],
+     con(VI.b[8],{h:["Escalera: la revisa, la pone y la amarra.","Arnés: se lo pone y se conecta.","Underlayment: pone una hoja con 10 cap nails.","Metal: pone un panel con sus clips y una Z-bar con cinta butyl en 15 minutos.","Tornillos: pone 10 en TUFF-RIB y dice cuáles quedaron mal."]}),
+     VI.b[9],VI.b[10],VI.b[11]] }],
+ Ambos: [LU, MA,
+  { ...MI, base:200, t:"Techo seco y shingles", img:"obra-hip.jpg", meta:"Al salir hoy pone las capas que protegen la casa y clava shingles derechos.",
+    mat:[...MI.mat.slice(0,3),"4 bundles de shingles y starter por equipo","Tablas de 4x4 pies para la práctica de clavos","Envolturas de 2 marcas distintas","Una lona con tablas"],
+    b:[MI.b[0],
+     con(MI.b[1],{m:90,t:"Lección 7",h:["Haga la lección, los videos, la práctica y el examen."]}),
+     con(MI.b[2],{m:45,h:["Mida, corte y ponga el drip edge del eave.","Doble y cierre una esquina de eave con rake. Repítala una vez."]}),
+     MI.b[3], con(MI.b[4],{m:45}), con(MI.b[5],{m:35}),
+     {m:20,k:"t",t:"Viene lluvia",h:["El entrenador avisa que viene lluvia y hay madera descubierta.","En equipo, cubran el techo."],ok:"Queda cubierto en 15 minutos, con la orilla de arriba asegurada.",g:"Aquí se practica en seco. Con el techo mojado o rayos no se sube."},
+     MI.b[6],
+     con(JU.b[1],{m:80,t:"Lección 8",h:["Haga la lección, los videos, la práctica y el examen."]}),
+     con(JU.b[2],{m:50}), JU.b[3],
+     con(JU.b[4],{m:55,h:["Marque las chalk lines.","Ponga starter y por lo menos 4 filas en equipo.","Cambien de puesto cada 2 filas."]}),
+     {m:10,k:"r",t:"Repaso y firmas",h:["Pida la firma de las lecciones 7 y 8."]}] },
+  { id:"jueves", d:"Jueves", t:"Metal y flashing", img:"metal-guardas.jpg", base:200, meta:"Al salir hoy conoce standing seam y TUFF-RIB, y sabe poner un boot.",
+    mat:[...METAL.mat,"1 pipe boot y 3 piezas de step flashing por equipo"],
+    b:[
+     {m:15,k:"r",t:"Repaso del miércoles",h:["Diga dónde va y dónde no va un cap nail.","Diga cuándo no se sube a un techo de metal."]},
+     METAL.b[1],
+     con(METAL.b[2],{m:35,h:["Ordene las muestras de la más gruesa a la más delgada.","Lea dos rollos y diga cuál es high-temp.","Calcule los paneles para un techo de 30 pies de ancho con coverage de 16 pulgadas."],ok:"Contesta 23 paneles.",g:"30 pies son 360 pulgadas. 360 entre 16 son 22.5, sube a 23."}),
+     con(METAL.b[4],{m:40}), METAL.b[3], con(METAL.b[5],{m:60}), con(METAL.b[10],{m:45}), METAL.b[6],
+     METAL.b[7], METAL.b[8], METAL.b[11], METAL.b[9], JU.b[8],
+     con(JU.b[10],{m:25,h:["Ponga un boot en el tubo: la base sobre el shingle de abajo y los de arriba encima.","Ponga 3 piezas de step flashing, una por fila.","Pida la firma de la lección 9 y la de metal."]})] },
+  VI ]
+};
 /* Página del entrenador (solo se ve con el código de maestro) */
 const GUIA = [
  {h:"Cómo funciona la semana", ul:["40 horas: cerca de 11 y media en la página, con videos, preguntas y exámenes. El resto es en el taller, con repasos y pruebas.","Son 8 horas al día. Los dos descansos de 15 minutos cuentan. Los 30 minutos de lonche no.","Un entrenador puede con 1 a 4 personas. Con más, pida otra persona para la pistola y las escaleras.","Cada persona marca lo que hace en su teléfono. Usted firma en la hoja de Google solo lo que vio.","Los tiempos y metas son un punto de partida. Cámbielos según su crew."]},
  {h:"Quién puede enseñar", p:["OSHA pide que el entrenamiento de escaleras y de protección contra caídas lo dé una persona competente en ese tema, en un idioma que el trabajador entienda. Para protección contra caídas también pide guardar un certificado escrito con el nombre del trabajador, la fecha y la firma del entrenador o del empleador.","La página ayuda a explicar, pero no reemplaza a esa persona. Guarde el certificado firmado."]},
  {h:"El techo de práctica", p:["Un techo bajo, de una sola agua, donde todos practican sin estar a la altura de una casa. Que lo arme alguien del crew con experiencia y que pruebe que está firme antes de subir."], ul:["Deck de 8x8 pies: 2 hojas de plywood sobre un marco de 2x6 con patas y refuerzos cruzados.","Pitch 6/12. La orilla de abajo a 1 pie del piso y la de arriba a menos de 5.","Un pedazo de tubo de plomería que salga por el deck, para el pipe boot.","Una pared de 2 pies de alto en un lado, para el step flashing.","Un ancla atornillada al marco, solo para practicar la conexión.","Aparte, la caja de valley: dos tablas de 4x4 pies unidas en ángulo.","Máximo 3 personas arriba."], alto:"Aunque es bajo: casco y lentes para todos, y nada de juegos arriba."},
  {h:"Si todavía no hay techo de práctica", p:["Puede empezar con hojas de plywood de 4x8 recargadas y bien aseguradas sobre un marco bajo. Alcanza para clavos, underlayment, drip edge, shingles y flashing. El tear-off se practica en una tabla con shingles viejos."]},
- {h:"Cada clase prepara la siguiente", p:["El viernes el techo de práctica queda cubierto. La próxima clase lo quita el martes. La primera vez, cúbralo usted antes del martes con shingles que hayan sobrado."]},
+ {h:"Metal, Shingle o Ambos", p:["El crew se escoge en la hoja de Google, pestaña Trabajadores, columna Crew. Cada persona ve solo su semana.","Lunes y martes son iguales para todos. Si tiene gente de los dos crews, júntelos esos dos días y sepárelos desde el miércoles.","En Ambos caben las dos cosas en 40 horas, pero con menos repeticiones. Para alguien que va a un solo crew, escoja solo ese."], ul:["Metal: lecciones 1 a 7, Metal 1, Metal 2 y la 10.","Shingle: lecciones 1 a 10 y la especialidad de su puesto.","Ambos: todo."]},
+ {h:"Cada clase prepara la siguiente", p:["El viernes el techo de práctica queda cubierto. La próxima clase lo quita el martes. La primera vez, o después de una clase de metal, cúbralo usted antes del martes con shingles que hayan sobrado. Los paneles de metal se desarman con cuidado y se vuelven a usar."]},
  {h:"Si alguien va atrasado", ul:["Lo de seguridad no se salta: lecciones 2 y 3, escalera y arnés.","Si falla un examen tres veces, le llega un correo. Repase con él las preguntas que falló.","Use el repaso de la mañana siguiente para firmar lo que faltó."]}
 ];
