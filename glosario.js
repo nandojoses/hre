@@ -48,11 +48,19 @@ const GLOS=[
 ["Harness","járnes","El arnés de cuerpo completo.","Seguridad","harness",3],
 ["D-ring","di ring","El anillo de metal de la espalda. Ahí se conecta la cuerda.","Seguridad","dring",3],
 ["Anchor","ánkor","El ancla. Va al truss o rafter, nunca solo al plywood.","Seguridad","anchor",3],
-["Power line","páuer láin","La línea de luz. Usted y la escalera, siempre a 10 pies o más.","Seguridad","t-luz",2]
+["Power line","páuer láin","La línea de luz. Usted y la escalera, siempre a 10 pies o más.","Seguridad","t-luz",2],
+["Hem","jem","La orilla de metal doblada sobre sí misma. Ahí se engancha otra pieza.","Metal","t-hem",16],
+["Roller bender","róler bénder","La herramienta que dobla metal rodando. La nuestra es WUKO.","Herramienta","t-bender",16],
+["Hand seamer","jand símer","Cierra el seam a mano: primero a 90 y después a 180.","Herramienta","t-seamer",16],
+["Seam opener","sim óupener","Abre un seam cerrado para cambiar un panel.","Herramienta","t-opener",16]
 ];
 /* Dibujos propios para lo que todavía no tiene foto */
 const _s=x=>`<svg viewBox="0 0 240 160" aria-hidden="true">${x}</svg>`;
 const DIBG={
+"t-hem":_s('<rect width="240" height="160" fill="#f6f3ec"/><path d="M210 60H60Q36 60 36 78T60 96H130" fill="none" stroke="#2f4d61" stroke-width="12" stroke-linecap="round"/><path d="M210 78H78" stroke="#c69048" stroke-width="10" stroke-linecap="round"/>'),
+"t-bender":_s('<rect width="240" height="160" fill="#f6f3ec"/><path d="M20 122H220" stroke="#5d7f96" stroke-width="9"/><path d="M64 34V20H176V34" fill="none" stroke="#a5301c" stroke-width="11" stroke-linejoin="round"/><path d="M64 34V70M176 34V70" stroke="#3b3935" stroke-width="9"/><rect x="40" y="66" width="160" height="22" rx="5" fill="#8b949a"/><g fill="#3b3935"><circle cx="72" cy="103" r="14"/><circle cx="168" cy="103" r="14"/><circle cx="72" cy="140" r="12"/><circle cx="168" cy="140" r="12"/></g><path d="M100 54h40M108 47l-8 7 8 7M132 47l8 7-8 7" fill="none" stroke="#c69048" stroke-width="4"/>'),
+"t-seamer":_s('<rect width="240" height="160" fill="#f6f3ec"/><path d="M96 126L66 34Q62 18 80 18H100Q114 18 118 34L128 126" fill="none" stroke="#a6a6a6" stroke-width="10"/><path d="M112 126L140 40Q146 24 162 28L178 34Q194 42 188 58L160 126" fill="none" stroke="#3b3935" stroke-width="10"/><rect x="74" y="118" width="104" height="18" rx="4" fill="#c69048"/><path d="M20 146H220" stroke="#5d7f96" stroke-width="8"/>'),
+"t-opener":_s('<rect width="240" height="160" fill="#f6f3ec"/><path d="M20 140H220" stroke="#5d7f96" stroke-width="8"/><path d="M88 140V92H112V104" fill="none" stroke="#5d7f96" stroke-width="8"/><path d="M102 116L112 66L138 58L218 26" fill="none" stroke="#3b3935" stroke-width="13" stroke-linejoin="round" stroke-linecap="round"/><path d="M118 80L212 62" stroke="#3b3935" stroke-width="13" stroke-linecap="round"/>'),
 "t-snips":_s('<g stroke-linecap="round" fill="none"><path d="M128 78L40 34" stroke="#8b949a" stroke-width="17"/><path d="M128 82L40 126" stroke="#aab3b8" stroke-width="17"/><path d="M124 82Q176 130 216 118" stroke="#a5301c" stroke-width="17"/><path d="M124 78Q176 30 216 42" stroke="#c23b23" stroke-width="17"/></g><circle cx="126" cy="80" r="11" fill="#1d1c1a"/>'),
 "t-pistola":_s('<path d="M58 34h112q16 0 16 16v22h-46l-10 62h-34l8-62H58z" fill="#c8904b"/><rect x="34" y="28" width="30" height="104" rx="4" fill="#4b4741"/><rect x="26" y="128" width="46" height="9" rx="3" fill="#1d1c1a"/><circle cx="82" cy="112" r="24" fill="#6b665e"/><circle cx="82" cy="112" r="9" fill="#d8d3ca"/><path d="M186 58h26" stroke="#2f5d7c" stroke-width="12" stroke-linecap="round"/><path d="M134 78q-12 6-9 20" stroke="#1d1c1a" stroke-width="5" fill="none"/>'),
 "t-martillo":_s('<path d="M70 132L150 52" stroke="#c8904b" stroke-width="17" stroke-linecap="round"/><path d="M126 34l22-16 46 44-16 22-14-10-18-2-14-16z" fill="#6b757b"/><path d="M130 32Q104 22 86 40l10 8q14-8 30 4z" fill="#8b949a"/>'),

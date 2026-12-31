@@ -6,8 +6,8 @@
 
 const SITE = 'https://nandojoses.github.io/hre/', SCHOOL = 'Highest Roofing Academy', COURSE = 'Roofing Basics 101', PHONE = '(540) 560-9727';
 /* Module numbers sent by the site, in the order they show here */
-const MOD = [[1, 'Welcome'], [2, 'Ladders & power lines'], [3, 'Harness & falls'], [4, 'Tools & nail gun'], [5, 'Roof parts'], [6, 'Tear-off'], [7, 'Dry-in'], [8, 'Shingles'], [9, 'Flashing & repairs'], [14, 'Standing seam'], [15, 'TUFF-RIB'], [10, 'Final exam']];
-const CREWS = { Metal: [1, 2, 3, 4, 5, 6, 7, 14, 15, 10], Shingle: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], Both: [1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 10] };
+const MOD = [[1, 'Welcome'], [2, 'Ladders & power lines'], [3, 'Harness & falls'], [4, 'Tools & nail gun'], [5, 'Roof parts'], [6, 'Tear-off'], [7, 'Dry-in'], [8, 'Shingles'], [9, 'Flashing & repairs'], [14, 'Standing seam'], [16, 'Seams & trim'], [15, 'TUFF-RIB'], [10, 'Final exam']];
+const CREWS = { Metal: [1, 2, 3, 4, 5, 6, 7, 14, 16, 15, 10], Shingle: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], Both: [1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 16, 15, 10] };
 const JOBS = { 'Helper': 'Ayudante / Laborer', 'Installer': 'Instalador', 'Service tech': 'Técnico de servicio y reparación', 'Teacher (preview)': 'Maestro (vista previa)' }, TEACHER = 'Teacher (preview)';
 const LANGS = ['Spanish', 'English'];
 const SAFETY = [2, 3], TRIES = 3, PASS = 80, YEAR = 365 * 864e5;
@@ -75,7 +75,7 @@ function setUp() {
     let h = tab_(k); const T = TABS[k][1];
     if (!h) h = ss.insertSheet(TABS[k][0], i);
     if (!T.length) return;
-    if (k === 'w' && h.getLastRow() > 1) ['Language', 'Welcome sheet'].forEach(t => { if (h.getRange(1, 1, 1, h.getMaxColumns()).getValues()[0].indexOf(t) < 0) h.insertColumnBefore(col_('w', t)); });   // columns added after the first version
+    if (k === 'w' && h.getLastRow() > 1) T.forEach(t => { if (h.getRange(1, 1, 1, h.getMaxColumns()).getValues()[0].indexOf(t) < 0) h.insertColumnBefore(col_('w', t)); });   // columns added after the first version
     if (h.getMaxColumns() < T.length) h.insertColumnsAfter(h.getMaxColumns(), T.length - h.getMaxColumns());
     h.getRange(1, 1, 1, T.length).setValues([T]);
   });
@@ -214,7 +214,7 @@ function person_(w, me) { return { lang: w.lang, crew: w.crew === 'Both' ? 'Ambo
 
 function store_(o, w) {
   const d = Math.floor(+o.d), mod = d > 0 && modName_(d);
-  if (d > 15 || d >= 11 && d <= 13) return json_({ ok: true, firmas: {} });   // parts of the old site that no longer count
+  if (d > 16 || d >= 11 && d <= 13) return json_({ ok: true, firmas: {} });   // parts of the old site that no longer count
   if (d && (!mod || !o.p || typeof o.p !== 'object')) return json_({ ok: false, error: 'Módulo no válido' });
   const lock = LockService.getScriptLock(); if (!lock.tryLock(20000)) return json_({ ok: false, error: 'Ocupado' });
   const mails = [], bell = (s, t) => { if (!w.teacher) mails.push([s, t]); }; let me = {};

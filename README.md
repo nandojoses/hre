@@ -16,3 +16,4 @@ Interactive roofing training in Spanish for new hires, organized by module. Live
 - `google/`: the script for the Google Sheet, and how to use and update it.
 
 No worker names, codes or scores are stored in this repository. They live in the Google Sheet.
+- Real cases (both languages): edit `herramientas/casos.js`, then run `node herramientas/casos.js && node herramientas/ingles.js`.

@@ -8,7 +8,8 @@ const ESP=/[áéíóúñ¿¡]|\b(el|la|los|las|de|del|con|para|que|una?|se|por|s
 function traduce(o,f){const D=lee(f),L=[],S=new Map(),same=[];const r=map(o,s=>{if(!S.has(s)){S.set(s,L.length);L.push(s)}const k=S.get(s);if(D[k]==null){if(ESP.test(s))queja(f,'falta',k,s);else if(!same.includes(s))same.push(s);return s}return D[k]});for(const k in D)if(+k>=L.length)queja(f,'sobra',k);console.log(f,L.length,'textos. Igual en los dos:',same.join(' · ').slice(0,900));return r}
 const fijos=o=>JSON.stringify(o).replace(/"(img)":\s*"([\w-]+)\.svg"/g,'"$1":"en/$2.svg"').replace(/"((?:capas|metal-[\w]+))\.svg"/g,'"en/$1.svg"').replace(/"en\/en\//g,'"en/');
 const {ILUS,ICO}=get('ilus.js','({ILUS,ICO})');
-const es=get('dias.js','DIAS').filter(d=>![11,12,13].includes(d.n)),en=traduce(es,'dias.en');
+const es=get('dias.js','DIAS').filter(d=>![11,12,13].includes(d.n)),en=traduce(es.map(d=>({...d,caso:0})),'dias.en');en.forEach(d=>{d.caso=require('./casos.js')[d.n].en});   // los casos ya vienen en los dos idiomas
+
 es.forEach((d,i)=>{delete en[i].campo;delete en[i].campoM;delete en[i].meta;d.leccion.forEach((b,j)=>{const e=en[i].leccion[j];if(ILUS[b.h])e.k=b.h;if(b.ul)e.ic=b.ul.map(x=>ICO.findIndex(z=>z[0].test(x)))})});
 const all=[];en.forEach(d=>all[d.n-1]=d);for(let i=0;i<all.length;i++)all[i]=all[i]||null;
 out['dias.js']='const DIAS='+fijos(all)+';\n';

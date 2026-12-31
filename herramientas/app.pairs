@@ -135,7 +135,7 @@ id="atras">Atrás¦¦id="atras">Back
 LI<N-1?'Siguiente':X.vis.length<N?'Ver lo que falta':'Terminar la lección'¦¦LI<N-1?'Next':X.vis.length<N?'See what\'s left':'Finish the lesson'
 min · se detiene ${N} veces para preguntarle`¦¦min · stops ${N} times to ask you a question`
 `Ya lo vio: ${g().b} de ${N} bien a la primera`¦¦`Watched: ${g().b} of ${N} right the first time`
-if(v.dob)c.append(pasosEs());else c.append(el('p','dob','Este video no tiene voz. Solo mire.'));¦¦if(!v.dob)c.append(el('p','dob','This video has no talking. Just watch.'));
+if(v.dob)c.append(pasosEs());else c.append(el('p','dob','Este video no tiene explicación hablada. Solo mire.'));¦¦if(!v.dob)c.append(el('p','dob','This video has no talking. Just watch.'));
 'Ver otra vez':'Ver el video'¦¦'Watch again':'Watch the video'
 if(v.dob)c.append(avisoEs());¦¦
 'Abriendo el video…'¦¦'Opening the video…'
@@ -154,9 +154,6 @@ b||(ok?'Correcto.':'No.')¦¦b||(ok?'Correct.':'No.')
 (i+1)+' de '+items.length¦¦(i+1)+' of '+items.length
 'Siguiente':'Ver resultado'¦¦'Next':'See result'
 opciones(c,['Sí','No']¦¦opciones(c,['Yes','No']
-`Después de “${j.pasos[k-1]}” va otro paso.`:'Hay un paso antes de ese.','Todavía no.'¦¦`Another step comes after “${j.pasos[k-1]}”.`:'There\'s a step before that one.','Not yet.'
-`Terminó con ${err} ${err===1?'error':'errores'}.`:'Orden perfecto.'¦¦`You finished with ${err} ${err===1?'mistake':'mistakes'}.`:'Perfect order.'
-el('button','btn sec','Repetir')¦¦el('button','btn sec','Do it again')
 `Toque: ${it[3]}`¦¦`Tap: ${it[3]}`
 `Era la ${it[0]}. `¦¦`It was ${it[0]}. `
 s.textContent=`Encontró ${ya.size} de ${j.pts.length}`¦¦s.textContent=`You found ${ya.size} of ${j.pts.length}`
@@ -267,3 +264,9 @@ GUIA.filter(b=>/Quién puede|metal que compramos/.test(b.h))¦¦GUIA
 <h1>Guía de la oficina</h1><p>Esto solo lo ve usted.</p>¦¦<h1>Office guide</h1><p>Only you can see this.</p>
 Use the “Avisar a la oficina” button¦¦Use the “Tell the office” button
 <span>Idioma</span><div role="group" aria-label="Idioma">¦¦<span>Language</span><div role="group" aria-label="Language">
+'. Use las flechas para moverlo'¦¦'. Use the arrow keys to move it'
+${f.p}: lugar ¦¦${f.p}: place 
+`${ok} de ${F.length} en su lugar. Mueva los rojos.${rev>1?` En el ${k+1} va “${j.pasos[k]}”.`:''}`,'Todavía no.'¦¦`${ok} of ${F.length} in place. Move the red ones.${rev>1?` Number ${k+1} is “${j.pasos[k]}”.`:''}`,'Not yet.'
+'Orden perfecto a la primera.':`Lo logró en ${rev} intentos.`¦¦'Perfect order on the first try.':`You got it in ${rev} tries.`
+'Mantenga y arrastre. También puede tocar uno y luego su lugar.'¦¦'Hold and drag. You can also tap one, then tap where it goes.'
+x=el('button','btn sec','Repetir')¦¦x=el('button','btn sec','Do it again')

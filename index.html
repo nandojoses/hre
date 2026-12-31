@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap">
-<link rel="stylesheet" href="estilo.css?v=22">
+<link rel="stylesheet" href="estilo.css?v=25">
 <link rel="icon" type="image/png" href="img/favicon.png">
 <link rel="apple-touch-icon" href="img/favicon.png">
 </head>
@@ -17,12 +17,12 @@
 <footer id="avisa" hidden><span>¿No entiende algo, o algo está mal?</span><button class="btn sec">Avisar a la oficina</button></footer>
 <dialog id="rep"></dialog>
 <dialog id="foto"><img alt=""><p></p><button class="btn">Cerrar</button></dialog>
-<script src="config.js?v=22"></script>
+<script src="config.js?v=25"></script>
 <script>
 /* Español en la raíz, inglés en la carpeta en/. La oficina escoge el idioma de cada persona en la hoja */
 var IDIOMA='es';try{if(JSON.parse(localStorage.getItem('hre-idioma'))==='en')IDIOMA='en'}catch(e){}
 document.documentElement.lang=IDIOMA==='en'?'en':'es-US';
-['videos','dias','banco','semana','glosario','ilus','cert','app'].forEach(function(f){var s=document.createElement('script');s.async=false;s.src=(IDIOMA==='en'?'en/':'')+f+'.js?v=22';document.body.appendChild(s)});
+['videos','dias','banco','semana','glosario','ilus','cert','app'].forEach(function(f){var s=document.createElement('script');s.async=false;s.src=(IDIOMA==='en'?'en/':'')+f+'.js?v=25';document.body.appendChild(s)});
 </script>
 </body>
 </html>

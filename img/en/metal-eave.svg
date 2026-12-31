@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 430" width="1440" height="860" font-family="Montserrat,Arial,Helvetica,sans-serif"><rect width="720" height="430" fill="#f6f3ec"/>
+<path d="M262 236L700 86V118L262 268Z" fill="#d3a868"/><rect x="262" y="262" width="26" height="130" fill="#c9a877"/>
+<path d="M258 292V382H128L104 340L92 336V300H112" fill="none" stroke="#a6a6a6" stroke-width="8" stroke-linejoin="round"/>
+<g stroke="#2b7fb0" stroke-width="5" stroke-linecap="round"><path d="M214 262v14M204 292v14M214 322v14" /></g><path d="M112 362h142v16H130z" fill="#2b7fb055"/>
+<path d="M470 158L236 238L222 243L232 250L246 246V322L236 332" fill="none" stroke="#c69048" stroke-width="7" stroke-linejoin="round"/>
+<path d="M700 76L262 226" stroke="#3b3935" stroke-width="6"/>
+<path d="M700 62L212 229Q196 238 208 248L236 256" fill="none" stroke="#2f4d61" stroke-width="7" stroke-linejoin="round"/>
+<path d="M300 250V324M293 250H307M293 324H307" stroke="#a32b18" stroke-width="2.5"/>
+<text x="316" y="284" font-size="22" fill="#a32b18" text-anchor="start" font-weight="700">3½"</text><text x="316" y="310" font-size="18" fill="#a32b18" text-anchor="start" font-weight="600">covers the edge of the gutter</text>
+<text x="20" y="36" font-size="22" fill="#1b1a18" text-anchor="start" font-weight="600">The eave, cut from the side</text>
+<text x="20" y="120" font-size="19" fill="#2f4d61" text-anchor="start" font-weight="600">The end of the panel</text><text x="20" y="144" font-size="19" fill="#2f4d61" text-anchor="start" font-weight="600">hooks the drip edge</text><path d="M120 152L204 236" stroke="#1b1a18" stroke-width="1.5"/><circle cx="204" cy="236" r="3.5" fill="#1b1a18"/>
+<text x="500" y="250" font-size="19" fill="#7d5410" text-anchor="start" font-weight="600">Drip edge</text><path d="M498 244L410 183" stroke="#1b1a18" stroke-width="1.5"/><circle cx="410" cy="183" r="3.5" fill="#1b1a18"/>
+<text x="470" y="40" font-size="19" fill="#2f4d61" text-anchor="start" font-weight="600">Panel</text><path d="M500 48L530 118" stroke="#1b1a18" stroke-width="1.5"/><circle cx="530" cy="118" r="3.5" fill="#1b1a18"/>
+<text x="560" y="190" font-size="19" fill="#1b1a18" text-anchor="start" font-weight="600">Underlayment</text><path d="M580 172L600 113" stroke="#1b1a18" stroke-width="1.5"/><circle cx="600" cy="113" r="3.5" fill="#1b1a18"/>
+<text x="330" y="372" font-size="19" fill="#1b1a18" text-anchor="start" font-weight="600">Fascia</text><path d="M326 366L280 350" stroke="#1b1a18" stroke-width="1.5"/><circle cx="280" cy="350" r="3.5" fill="#1b1a18"/><text x="20" y="290" font-size="19" fill="#5d5952" text-anchor="start" font-weight="600">Gutter</text><path d="M62 296L92 318" stroke="#1b1a18" stroke-width="1.5"/><circle cx="92" cy="318" r="3.5" fill="#1b1a18"/>
+<text x="20" y="418" font-size="18" fill="#5d5952" text-anchor="start" font-weight="500">Water drops inside the gutter, never behind it.</text></svg>

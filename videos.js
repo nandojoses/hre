@@ -50,7 +50,34 @@ dia:{id:"FVO0u-g0IaM",por:"Roofing First Person",de:0,a:925,t:"Un techo completo
   [200,"Está poniendo ice & water. ¿Cómo debe estar la madera?",["Seca y limpia","Mojada para que pegue","Con aserrín"],"Con polvo o agua no pega."],
   [232,"Este crew sujeta el underlayment con grapas. ¿Qué hacemos nosotros?",["Usamos cap nails","Usamos grapas más grandes","No lo sujetamos"],"Las grapas rompen la hoja y no tapan el hoyo. Nosotros usamos cap nails siempre."],
   [492,"El pipe boot va sobre los shingles de abajo. ¿Qué sigue?",["Los shingles de arriba tapan la parte alta de la base","Llenar todo de caulk","Dejarlo a la vista"],"La parte alta queda tapada. La parte de abajo queda encima."],
-  [826,"Va a poner el ridge vent. ¿Qué tiene que haber debajo?",["Un hueco abierto para que salga el aire","Dos capas de underlayment","Un shingle entero"],"Sin hueco no hay ventilación."]]}
+  [826,"Va a poner el ridge vent. ¿Qué tiene que haber debajo?",["Un hueco abierto para que salga el aire","Dos capas de underlayment","Un shingle entero"],"Sin hueco no hay ventilación."]]},
+dripmetal:{id:"gZE0Fpsx3TY",por:"Plank Roofing",dob:true,de:0,a:264,t:"Drip edge para standing seam",p:[
+  [31,"¿Para qué sale ese doblez hacia afuera en el drip edge?",["Ahí se engancha la punta del panel","Para pararse","Para que se vea más grueso"],"El panel lo abraza y queda sujeto sin tornillos a la vista."],
+  [69,"Dice que es muy difícil de poner si viene mal hecho. ¿Qué hay que revisar?",["Que esté doblado al pitch del techo","Que sea del color del gutter","Que tenga hoyos"],"Este techo es 10/12 y el drip edge viene doblado para 10/12."],
+  [191,"¿Cómo unió las dos piezas?",["Abrió el hem de una y metió la otra, bien apretada","Las pegó con caulk","Las dejó separadas"],"Se ve como una sola pieza y el agua no se mete."],
+  [256,"¿Qué pasa si el drip edge queda muy alto?",["El panel hace una curva en la orilla","Nada","El panel queda más corto"],"Arriba plano contra el deck, y la cara derecha contra la fascia."],
+  [262,"Aquí no hay gutter. En nuestros techos, ¿hasta dónde llega el drip edge?",["Hasta tapar la orilla de atrás del gutter","Hasta media fascia","Hasta el piso"],"El nuestro baja cerca de 3½ pulgadas para eso."]]},
+wuko:{id:"Aa64ceeQCiA",por:"John Stortz & Son",de:0,a:100,t:"Doblar metal con roller bender",p:[
+  [30,"¿Cómo dobla el metal?",["Rodando de un lado al otro, subiendo poco a poco","De un solo jalón","Con martillo"],"Cada pasada dobla un poco. Así no se arruga."],
+  [62,"¿Cuántos pasos lleva hacer un hem?",["Dos: primero a 90 y después hacia 180","Uno","Diez"],"Es la misma idea del seam: primero 90 y después se cierra."]]},
+seamer:{id:"YO33Q9MqyoE",por:"John Stortz & Son",de:0,a:70,t:"Cerrar el seam con una sola seamer",p:[
+  [24,"Ya terminó la primera pasada. ¿Cómo quedó el seam?",["A 90 grados","A 180 grados","Abierto"],"La primera pasada mete la orilla por debajo. Todavía falta la segunda."],
+  [48,"¿Qué le hizo a la herramienta para la segunda pasada?",["La volteó","Le puso más peso","La cambió por otra"],"Un lado hace los 90 y el otro los 180."],
+  [66,"¿Por qué no raya la pintura?",["Porque las quijadas son de PVC","Porque va despacio","Porque el panel está mojado"],"Por eso también se limpian: un pedacito de metal atorado sí raya."]]},
+ridgecap:{id:"ScLFxyUZ2gk",por:"Union Corrugating",de:0,a:122,t:"Ridge cap sin ventilación",p:[
+  [17,"¿De qué tamaño se corta la Z-bar?",["Exacta entre un seam y el otro","Siempre de 12 pulgadas","Más corta, para que quepa"],"Un hueco en la orilla es una gotera."],
+  [27,"¿Qué le puso por debajo?",["Cinta butyl","Caulk de pintor","Nada"],"La cinta sella entre la Z-bar y el panel."],
+  [41,"¿Con qué la atornilla?",["Pancake screws, por lo menos 4 en cada Z-bar","Clavos de shingle","Grapas"],"Cabeza plana, para que no estorbe."],
+  [68,"¿Dónde pone sealant?",["En las puntas de la Z-bar, junto al seam","En todo el panel","Encima del cap"],"Es la parte por donde más se mete el agua con viento."],
+  [120,"¿Cómo queda sujeto el cap?",["Enganchado en la Z-bar y con rivets en los dos lados","Con clavos por arriba","Con pura cinta"],"Así no hay hoyos en la parte de arriba del cap."]]},
+hipcap:{id:"leQ1-l67TGw",por:"Union Corrugating",de:0,a:106,t:"Hip cap",p:[
+  [28,"¿Por qué corta la Z-bar en ángulo?",["Porque el hip va en diagonal","Para que pese menos","Porque se equivocó"],"Tiene que quedar pegada a los seams y al eave."],
+  [42,"¿Qué sella con el tubo?",["Las puntas de la Z-bar, junto al seam","Los tornillos","El deck"],"Cada punta se sella antes de seguir con la otra."],
+  [82,"¿Y ahora qué falta?",["Hacer lo mismo del otro lado del hip","Poner el cap de una vez","Quitar los tornillos"],"El cap se engancha en los dos lados."]]},
+ridgevent:{id:"0nBODgYyerc",por:"Metal Roofing Learning Channel",dob:true,de:120,a:440,t:"Ridge cap con ventilación",p:[
+  [174,"Hasta aquí, ¿en qué se parece al ridge sin ventilación?",["Z-bar cortada a la medida, con cinta butyl y pancake screws","En nada","En que no lleva Z-bar"],"La base es la misma."],
+  [203,"¿Qué puso sobre la Z-bar para que salga el aire?",["Una tira con hoyitos, con rivets","Otra Z-bar","Underlayment"],"Deja salir el aire y detiene los insectos."],
+  [396,"Cuando un ridge cap monta sobre otro, ¿cuánto monta por lo menos?",["6 pulgadas, con sealant en medio","1 pulgada","Nada, solo se tocan"],"Y el quiebre se deja del lado que menos se ve."]]}
 };
 /* Video de bienvenida en la página de inicio. Ponga aquí el id del video de YouTube (puede ser "no listado"). Vacío = no sale */
 const BIENVENIDA={id:"",quien:"Fernando"};
