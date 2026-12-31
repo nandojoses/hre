@@ -507,11 +507,14 @@ function ruta(){
  if(!P)entrada();else if(n&&abierto(n))verModulo(n,m[2]);else if(h==='modulos'||n)modulos();else if(h==='notas')notas();else if(h==='glosario')glosario();else if(h==='fotos')fotos();else if(/^semana-[135]$/.test(h))encuesta(+h.slice(7));else if(h==='cuenta')cuenta();else if(h==='certificado'&&(todo()||ver3()))verCert();else if(h==='guia'&&ver3())verGuia();else if(h==='oficina'&&!API)verOficina();else inicio();
  scrollTo(0,0);
 }
-addEventListener('hashchange',ruta);
+addEventListener('hashchange',()=>/^#c=/i.test(location.hash)?location.reload():ruta());
 $('#salir').onclick=()=>{ls.del('hre-crew-yo');P=null;estado('');location.hash='';ruta()};
 (async()=>{
  if(!API){P=ls.get(clave('PREVIA2'))||{c:'PREVIA2',nombre:'Fernando',puesto:'',dias:{},firmas:{},pend:{}};estado('Vista previa')}
- else{const c=ls.get('hre-crew-yo');if(c)try{await entrar(c)}catch(e){}}
+ else{
+  const qr=location.hash.match(/^#c=([\w-]{4,16})$/i);if(qr)history.replaceState(null,'',location.pathname);   // viene del QR de la hoja de bienvenida
+  const c=qr?qr[1].toUpperCase():ls.get('hre-crew-yo');let mal='';if(c)try{await entrar(c);if(qr)anota('Signed in with the QR code')}catch(e){if(qr)mal=e.message}
+  ruta();if(mal&&!P){$('#cod').value=c;$('.entrar .err').textContent=mal}return}
  ruta();
 })();
 }

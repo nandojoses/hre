@@ -25,10 +25,10 @@ const CERT=(()=>{
   return v;
  }
  const blob=(v,t,q)=>new Promise(o=>v.toBlob(o,t,q));
- async function pdf(v){                 // un PDF tamaño carta, acostado, con la foto adentro
-  const j=new Uint8Array(await (await blob(v,'image/jpeg',.92)).arrayBuffer()),e=new TextEncoder(),P=[],O=[];let n=0;const w=x=>{const b=typeof x==='string'?e.encode(x):x;P.push(b);n+=b.length},ob=(i,x)=>{O[i]=n;w(`${i} 0 obj\n${x}\nendobj\n`)},q='q 792 0 0 612 0 0 cm /I Do Q';
-  w('%PDF-1.4\n');ob(1,'<</Type/Catalog/Pages 2 0 R>>');ob(2,'<</Type/Pages/Kids[3 0 R]/Count 1>>');ob(3,'<</Type/Page/Parent 2 0 R/MediaBox[0 0 792 612]/Resources<</XObject<</I 5 0 R>>>>/Contents 4 0 R>>');ob(4,`<</Length ${q.length}>>\nstream\n${q}\nendstream`);
-  O[5]=n;w(`5 0 obj\n<</Type/XObject/Subtype/Image/Width ${W}/Height ${H}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${j.length}>>\nstream\n`);w(j);w('\nendstream\nendobj\n');
+ async function pdf(v){                 // un PDF tamaño carta, acostado o parado, con la foto adentro
+  const j=new Uint8Array(await (await blob(v,'image/jpeg',.92)).arrayBuffer()),e=new TextEncoder(),P=[],O=[];let n=0;const w=x=>{const b=typeof x==='string'?e.encode(x):x;P.push(b);n+=b.length},ob=(i,x)=>{O[i]=n;w(`${i} 0 obj\n${x}\nendobj\n`)},[A,B]=v.width>v.height?[792,612]:[612,792],q=`q ${A} 0 0 ${B} 0 0 cm /I Do Q`;
+  w('%PDF-1.4\n');ob(1,'<</Type/Catalog/Pages 2 0 R>>');ob(2,'<</Type/Pages/Kids[3 0 R]/Count 1>>');ob(3,`<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${A} ${B}]/Resources<</XObject<</I 5 0 R>>>>/Contents 4 0 R>>`);ob(4,`<</Length ${q.length}>>\nstream\n${q}\nendstream`);
+  O[5]=n;w(`5 0 obj\n<</Type/XObject/Subtype/Image/Width ${v.width}/Height ${v.height}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${j.length}>>\nstream\n`);w(j);w('\nendstream\nendobj\n');
   const x=n;w('xref\n0 6\n0000000000 65535 f \n'+[1,2,3,4,5].map(i=>String(O[i]).padStart(10,'0')+' 00000 n \n').join('')+`trailer\n<</Size 6/Root 1 0 R>>\nstartxref\n${x}\n%%EOF`);return new Blob(P,{type:'application/pdf'});
  }
  const numero=(c,at)=>{let h=2166136261;for(const x of c+'|'+new Date(at).toISOString().slice(0,10))h=Math.imul(h^x.charCodeAt(0),16777619)>>>0;return 'HRA-'+new Date(at).getFullYear()+'-'+h.toString(36).toUpperCase().padStart(7,'0').slice(-5)};

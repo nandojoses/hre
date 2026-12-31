@@ -16,7 +16,7 @@
 - **Settings**: who gets the emails, and which ones.
 - The hidden **Data** tab is where progress is saved. Do not edit it. The hidden **OLD** tabs are the Spanish version, kept as a backup.
 
-Add people with the menu **Training > Add a worker**. It gives you the text to send them.
+Add people with the menu **Training > Add a worker**. It gives you a welcome sheet to print (PDF, with their code and a QR they scan to sign in) and a text to send them. To print one again, use the *Welcome sheet* column in Workers.
 
 ## Changing the script
 

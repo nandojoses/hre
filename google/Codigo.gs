@@ -11,7 +11,7 @@ const CREWS = { Metal: [1, 2, 3, 4, 5, 6, 7, 14, 15, 10], Shingle: [1, 2, 3, 4, 
 const JOBS = { 'Helper': 'Ayudante / Laborer', 'Installer': 'Instalador', 'Service tech': 'Técnico de servicio y reparación', 'Teacher (preview)': 'Maestro (vista previa)' }, TEACHER = 'Teacher (preview)';
 const SAFETY = [2, 3], TRIES = 3, PASS = 80, YEAR = 365 * 864e5;
 
-const W1 = ['Name', 'Crew', 'Status', 'Passed', 'Average'], W2 = ['Give 3 more tries', 'Ladder & harness taught in person by', 'Date taught', 'First day in the field', 'Ladder refresher due', 'Harness refresher due', 'Time in lessons (min)', 'Started', 'Last seen', 'Certificate', 'Job', 'Active', 'Code', 'Text to send them', 'Notes'];
+const W1 = ['Name', 'Crew', 'Status', 'Passed', 'Average'], W2 = ['Give 3 more tries', 'Ladder & harness taught in person by', 'Date taught', 'First day in the field', 'Ladder refresher due', 'Harness refresher due', 'Time in lessons (min)', 'Started', 'Last seen', 'Certificate', 'Job', 'Active', 'Code', 'Welcome sheet', 'Text to send them', 'Notes'];
 const TABS = {
   home: ['Dashboard', []],
   w: ['Workers', W1.concat(MOD.map(m => m[1]), W2)],
@@ -46,6 +46,8 @@ function rows_(k, w) { const h = tab_(k), n = h.getLastRow(); return n < 2 ? [] 
 function findWorker_(code) { const i = col_('w', 'Code') - 1; return rows_('w').findIndex(r => String(r[i]).toUpperCase() === code) + 2; }   // 1 = not found
 function code_() { const L = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', b = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, Utilities.getUuid()); let c = ''; for (let i = 0; i < 6; i++) c += L[(b[i] + 256) % 256 % L.length]; return c; }
 function invite_(name, code) { return `Hola ${String(name).split(' ')[0]}, este es su entrenamiento de Highest Roofing: ${SITE} Su código: ${code} Si necesita ayuda llame al ${PHONE}.`; }
+function sheetUrl_(name, code) { return SITE + 'hoja.html#n=' + encodeURIComponent(String(name)).replace(/'/g, '%27') + '&c=' + encodeURIComponent(code); }
+function sheetLink_(name, code) { return '=HYPERLINK("' + sheetUrl_(name, code) + '","Print")'; }
 function add_(k, list) { if (!list.length) return; const h = tab_(k), n = h.getLastRow() + 1; if (h.getMaxRows() < n + list.length) h.insertRowsAfter(h.getMaxRows(), list.length + 200); h.getRange(n, 1, list.length, list[0].length).setValues(list); }
 function setting_(name) { const r = rows_('set').filter(x => String(x[0]) === name)[0]; return r ? String(r[1]).trim() : ''; }
 function yes_(name) { return setting_(name).toUpperCase() !== 'NO'; }
@@ -61,7 +63,7 @@ function locked_(p, n, mas) { const d = due_(p); return SAFETY.indexOf(n) >= 0 &
 /* ---------- menu and setup ---------- */
 function onOpen() {
   SpreadsheetApp.getUi().createMenu('Training')
-    .addItem('Add a worker', 'addWorker').addItem('Refresh the dashboard', 'refresh').addSeparator()
+    .addItem('Add a worker', 'addWorker').addItem('Print a welcome sheet', 'printSheet').addItem('Refresh the dashboard', 'refresh').addSeparator()
     .addItem('Send a test email', 'testEmail').addItem('Repair the sheet', 'setUp').addToUi();
   if (tab_('home')) refresh();
 }
@@ -72,6 +74,7 @@ function setUp() {
     let h = tab_(k); const T = TABS[k][1];
     if (!h) h = ss.insertSheet(TABS[k][0], i);
     if (!T.length) return;
+    if (k === 'w' && h.getRange(1, 1, 1, h.getMaxColumns()).getValues()[0].indexOf('Welcome sheet') < 0 && h.getLastRow() > 1) h.insertColumnBefore(col_('w', 'Welcome sheet'));
     if (h.getMaxColumns() < T.length) h.insertColumnsAfter(h.getMaxColumns(), T.length - h.getMaxColumns());
     h.getRange(1, 1, 1, T.length).setValues([T]);
   });
@@ -82,7 +85,7 @@ function setUp() {
     ['Email me when someone passes a module', 'YES', 'YES or NO. You always get the important ones: locked out, reports, a worried survey, and the certificate.']]);
   if (fresh) bringOld_();
   if (tab_('w').getLastRow() < 2) newWorker_('Office', TEACHER, 'Both', 'HRE-' + code_());
-  rows_('w').forEach((r, i) => row_(i + 2));
+  rows_('w').forEach((r, i) => { const c = String(r[col_('w', 'Code') - 1]); row_(i + 2); if (c && r[col_('w', 'Job') - 1] !== TEACHER) tab_('w').getRange(i + 2, col_('w', 'Welcome sheet')).setValue(sheetLink_(r[0], c)); });
   style_(); refresh();
 }
 
@@ -108,7 +111,7 @@ function bringOld_() {
 
 function newWorker_(name, job, crew, code, active) {
   const h = tab_('w'), n = h.getLastRow() + 1, v = TABS.w[1].map(() => ''), set = (t, x) => { v[col_('w', t) - 1] = x; };
-  name = clean_(name, 80); set('Name', name); set('Crew', crew); set('Status', 'Not started'); set('Give 3 more tries', false); set('Job', job); set('Active', active !== false); set('Code', code); set('Text to send them', job === TEACHER ? '' : invite_(name, code));
+  name = clean_(name, 80); set('Name', name); set('Crew', crew); set('Status', 'Not started'); set('Give 3 more tries', false); set('Job', job); set('Active', active !== false); set('Code', code); if (job !== TEACHER) { set('Welcome sheet', sheetLink_(name, code)); set('Text to send them', invite_(name, code)); }
   add_('w', [v]); lists_(n, 1); return n;
 }
 function lists_(row, count) {
@@ -123,7 +126,19 @@ function addWorker() {
   const j = ask('Which job? Type 1, 2 or 3', '1 = Helper\n2 = Installer\n3 = Service tech'); if (j == null) return;
   const pick = (L, x) => L[Math.min(L.length, Math.max(1, +x || 1)) - 1], c = code_();
   const n = newWorker_(name, pick(Object.keys(JOBS).slice(0, 3), j), pick(Object.keys(CREWS), k), c); row_(n); refresh();
-  ui.alert('Code for ' + name + ': ' + c, 'Copy and text them this:\n\n' + invite_(name, c), ui.ButtonSet.OK);
+  welcome_(name, c);
+}
+/* Window with the code, the sheet to print and the text to send */
+function welcome_(name, code) {
+  const e = t => String(t).replace(/[&<>"']/g, x => '&#' + x.charCodeAt(0) + ';');
+  const html = `<style>body{font:15px/1.5 Arial,sans-serif;color:${C.dark};margin:4px 8px}.c{font-size:40px;font-weight:bold;letter-spacing:7px;background:${C.cream};border-radius:8px;padding:12px;text-align:center;margin:6px 0 14px}a,button{display:block;width:100%;box-sizing:border-box;text-align:center;font:bold 16px Arial,sans-serif;padding:14px;border:0;border-radius:8px;cursor:pointer;text-decoration:none}a{background:${C.dark};color:#fff}button{background:#fff;box-shadow:inset 0 0 0 2px ${C.line};margin-top:8px;color:${C.dark}}textarea{width:100%;box-sizing:border-box;font:14px/1.4 Arial,sans-serif;border:1px solid ${C.line};border-radius:8px;padding:10px;margin-top:4px}p{margin:16px 0 0}</style>
+<div>Code for <b>${e(name)}</b></div><div class="c">${e(code)}</div><a href="${e(sheetUrl_(name, code))}" target="_blank">Open the welcome sheet to print</a><p>Or text them this:</p><textarea id="t" rows="4" readonly>${e(invite_(name, code))}</textarea><button onclick="var t=document.getElementById('t');t.select();document.execCommand('copy');this.textContent='Copied'">Copy the text</button>`;
+  SpreadsheetApp.getUi().showModalDialog(HtmlService.createHtmlOutput(html).setWidth(430).setHeight(430), 'New hire');
+}
+function printSheet() {
+  const h = book_().getActiveSheet(), n = h.getActiveCell().getRow(), v = h.getName() === TABS.w[0] && n > 1 ? h.getRange(n, 1, 1, TABS.w[1].length).getValues()[0] : null;
+  if (!v || !v[col_('w', 'Code') - 1] || v[col_('w', 'Job') - 1] === TEACHER) { SpreadsheetApp.getUi().alert('In the Workers tab, click on the person\'s row first. Then try again.'); return; }
+  welcome_(v[0], v[col_('w', 'Code') - 1]);
 }
 function testEmail() { mail_('Test', 'If you got this, the training emails work.'); }
 
@@ -134,7 +149,7 @@ function onEdit(e) {
   if (!['Crew', 'Give 3 more tries', 'Active', 'Job', 'Name', 'Ladder & harness taught in person by', 'Date taught', 'First day in the field'].some(hit)) return;
   for (let n = Math.max(2, r1); n <= Math.min(r2, h.getLastRow()); n++) {
     if (hit('Give 3 more tries') && h.getRange(n, col_('w', 'Give 3 more tries')).getValue() === true) moreTries_(n);
-    if (hit('Name')) { const v = h.getRange(n, 1, 1, TABS.w[1].length).getValues()[0], c = v[col_('w', 'Code') - 1]; if (c && v[col_('w', 'Job') - 1] !== TEACHER) h.getRange(n, col_('w', 'Text to send them')).setValue(invite_(v[0], c)); }
+    if (hit('Name')) { const v = h.getRange(n, 1, 1, TABS.w[1].length).getValues()[0], c = v[col_('w', 'Code') - 1]; if (c && v[col_('w', 'Job') - 1] !== TEACHER) h.getRange(n, col_('w', 'Welcome sheet'), 1, 2).setValues([[sheetLink_(v[0], c), invite_(v[0], c)]]); }
     row_(n);
   }
   refresh();
@@ -311,7 +326,7 @@ function style_() {
   const H = tab_('home'); if (H.getMaxColumns() > 7) H.deleteColumns(8, H.getMaxColumns() - 7); H.setHiddenGridlines(true); wide(H, [18, 210, 190, 190, 330, 190, 18]); H.setTabColor(C.gold); H.setRowHeight(1, 54); H.setRowHeight(3, 6); H.setRowHeight(5, 56);
   const w = tab_('w'), m = w.getMaxRows() - 1, m1 = W1.length + 1, A = w.getRange(2, m1, m, MOD.length), a = 'F2', id = t => col_('w', t);
   w.setFrozenColumns(1); w.setTabColor(C.dark); A.setNumberFormat('0%').setHorizontalAlignment('center').setFontWeight('bold'); w.getRange(2, 4, m, 2).setNumberFormat('0%').setHorizontalAlignment('center'); w.getRange(2, 4, m, 1).setNumberFormat('@');
-  wide(w, [190, 80, 110, 74, 78].concat(MOD.map(() => 92), [92, 180, 92, 100, 100, 100, 92, 140, 140, 130, 120, 64, 100, 330, 240])); w.setRowHeight(1, 64);
+  wide(w, [190, 80, 110, 74, 78].concat(MOD.map(() => 92), [92, 180, 92, 100, 100, 100, 92, 140, 140, 130, 120, 64, 100, 110, 330, 240])); w.setRowHeight(1, 64);
   w.getRange(1, id('Give 3 more tries'), 1, 4).setBackground(C.gold).setFontColor(C.dark);   // the columns the office fills in
   ['Date taught', 'First day in the field', 'Ladder refresher due', 'Harness refresher due'].forEach(t => w.getRange(2, id(t), m, 1).setNumberFormat('m/d/yyyy').setHorizontalAlignment('center'));
   ['Date taught', 'First day in the field'].forEach(t => w.getRange(2, id(t), m, 1).setDataValidation(SpreadsheetApp.newDataValidation().requireDate().setAllowInvalid(false).setHelpText('Double-click to pick a date.').build()));

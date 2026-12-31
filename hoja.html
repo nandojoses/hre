@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Welcome sheet · Highest Roofing Academy</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap">
+<link rel="icon" type="image/png" href="img/favicon.png">
+<style>
+@page{size:letter portrait;margin:0}
+*{box-sizing:border-box}body{margin:0;background:#ebe8e2;color:#1d1c1a;font:17px/1.5 Barlow,system-ui,sans-serif}
+.bar{background:#1d1c1a;color:#fff;padding:14px 20px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:center;position:sticky;top:0}
+.bar p{margin:0 auto 0 0;font-weight:600}button{font:700 17px/1 Barlow,sans-serif;min-height:48px;padding:0 24px;border:0;border-radius:8px;cursor:pointer;background:#c8904b;color:#1d1c1a}button+button{background:#fff}button:disabled{opacity:.4}
+:focus-visible{outline:3px solid #7cc3ee;outline-offset:2px}
+#hoja{max-width:760px;margin:24px auto 50px;padding:0 14px}#hoja img{display:block;width:100%;height:auto;background:#fff;box-shadow:0 3px 18px #0003}#hoja p{background:#fff;padding:30px;border-radius:10px}
+@media print{html,body{background:#fff;height:100%}.bar{display:none}#hoja{max-width:none;margin:0;padding:0}#hoja img{width:100vw;height:100vh;object-fit:contain;box-shadow:none}}
+</style>
+</head>
+<body>
+<div class="bar"><p id="quien">Welcome sheet</p><button id="imp" disabled>Print</button><button id="pdf" disabled>Download PDF</button></div>
+<main id="hoja"><p role="status">Making the sheet…</p></main>
+<script src="config.js?v=17"></script>
+<script src="qr.js?v=17"></script>
+<script src="cert.js?v=17"></script>
+<script>
+/* La hoja que se le da al trabajador nuevo. El nombre y el código vienen después del # y no salen de este navegador */
+(async()=>{
+ const p=new URLSearchParams(location.hash.slice(1)),n=(p.get('n')||'').trim().slice(0,60),c=(p.get('c')||'').trim().toUpperCase(),$=s=>document.querySelector(s);
+ addEventListener('hashchange',()=>location.reload());
+ if(!n||!/^[A-Z0-9-]{4,16}$/.test(c)){$('#hoja p').textContent='This link is missing the name or the code. Open it from the Workers tab in the Google Sheet.';return}
+ const W=1700,H=2200,v=document.createElement('canvas');v.width=W;v.height=H;const x=v.getContext('2d'),X=130,A=W-2*X,f=(w,s,t='Barlow Condensed')=>`${w} ${s}px '${t}','Arial Narrow',Arial,sans-serif`;
+ const T=(t,a,b,font,col='#1d1c1a',al='left')=>{x.font=font;x.fillStyle=col;x.textAlign=al;x.fillText(t,a,b)},caja=(a,b,w,h,r,col)=>{x.fillStyle=col;x.beginPath();x.roundRect(a,b,w,h,r);x.fill()};
+ const parrafo=(t,a,b,w,font,alto,col)=>{x.font=font;let l='';for(const p of t.split(' ')){if(x.measureText(l+p).width>w){T(l.trim(),a,b,font,col);b+=alto;l=''}l+=p+' '}T(l.trim(),a,b,font,col);return b};
+ try{await Promise.all(["700 90px 'Barlow Condensed'","500 40px Barlow","700 40px Barlow"].map(q=>document.fonts.load(q)))}catch(e){}
+ x.fillStyle='#fff';x.fillRect(0,0,W,H);
+ try{const i=new Image();i.src='img/logomark.png';await i.decode();x.drawImage(i,X-14,84,190,190)}catch(e){}
+ T(ESCUELA.nombre,X+206,176,f(700,74));T(ESCUELA.curso,X+206,232,f(500,42,'Barlow'),'#5b5750');
+ x.fillStyle='#c8904b';x.fillRect(X,296,A,8);
+ T('Bienvenido al crew,',X,392,f(700,66),'#5b5750');let s=138;do{x.font=f(700,s);s-=4}while(x.measureText(n).width>A&&s>50);T(n,X,542,x.font,'#a5301c');
+ // código y QR
+ caja(X,600,A,640,28,'#fbf0df');
+ const url=new URL('./',location.href).href.split('#')[0],q=qrcode(0,'M');q.addData(url+'#c='+c);q.make();const m=q.getModuleCount(),L=Math.floor(500/(m+4)),Q=L*(m+4),qx=X+A-Q-50,qy=600+Math.round((640-Q-60)/2);
+ caja(qx,qy,Q,Q,16,'#fff');x.fillStyle='#000';for(let i=0;i<m;i++)for(let j=0;j<m;j++)if(q.isDark(i,j))x.fillRect(qx+(j+2)*L,qy+(i+2)*L,L,L);
+ T('Escanee para entrar',qx+Q/2,qy+Q+50,f(700,38,'Barlow'),'#1d1c1a','center');
+ T('Su código',X+50,690,f(700,60));const e=c.split(''),aw=qx-X-100,g=12,w=Math.min(130,(aw-g*(e.length-1))/e.length);e.forEach((k,i)=>{const a=X+50+i*(w+g);caja(a,726,w,w*1.25,14,'#1d1c1a');T(k,a+w/2,726+w*.95,f(700,w*.95),'#fff','center')});
+ const by=726+w*1.25+76;T('O escriba esta dirección en su teléfono:',X+50,by,f(500,36,'Barlow'),'#38352f');const dir=url.replace(/^https?:\/\//,'').replace(/\/$/,'');let d=52;do{x.font=f(700,d,'Barlow');d-=2}while(x.measureText(dir).width>aw&&d>24);T(dir,X+50,by+60,x.font);
+ parrafo('Este código es solo para usted. No lo comparta.',X+50,by+134,aw,f(500,36,'Barlow'),46,'#38352f');
+ // pasos
+ T('Cómo empezar',X,1350,f(700,72));let y=1440;
+ [['Escanee el cuadro con la cámara de su teléfono','o escriba la dirección y su código.'],['Abra los módulos en orden','Cada uno se abre cuando aprueba el anterior.'],['Tome los exámenes usted solo','Pasa con 80%. En escaleras y arnés necesita 100%, porque es seguridad.'],['Baje su certificado al terminar','La oficina también recibe una copia.']].forEach(([a,b],i)=>{x.fillStyle='#c8904b';x.beginPath();x.arc(X+38,y+8,38,0,7);x.fill();T(i+1,X+38,y+25,f(700,50),'#1d1c1a','center');T(a,X+108,y,f(700,42,'Barlow'));T(b,X+108,y+48,f(500,36,'Barlow'),'#5b5750');y+=118});
+ caja(X,1905,A,118,18,'#c23b23');T('No suba a un techo hasta que alguien le enseñe',X+A/2,1954,f(700,40,'Barlow'),'#fff','center');T('en persona la escalera y el arnés.',X+A/2,2002,f(700,40,'Barlow'),'#fff','center');
+ T('¿Necesita ayuda? Llame a la oficina: '+TELEFONO,X+A/2,2096,f(700,42,'Barlow'),'#1d1c1a','center');
+ const im=new Image();im.alt=`Welcome sheet for ${n}, code ${c}`;im.src=URL.createObjectURL(await CERT.blob(v,'image/png'));await im.decode();$('#hoja').replaceChildren(im);
+ $('#quien').textContent='Welcome sheet for '+n;document.title='Welcome sheet '+n.replace(/[^\p{L}\d ]/gu,'');$('#imp').disabled=$('#pdf').disabled=false;
+ $('#imp').onclick=()=>print();$('#pdf').onclick=async()=>{const a=document.createElement('a');a.href=URL.createObjectURL(await CERT.pdf(v));a.download=document.title+'.pdf';document.body.append(a);a.click();a.remove()};
+})();
+</script>
+</body>
+</html>

@@ -7,6 +7,7 @@ Interactive roofing training in Spanish for new hires, organized by module. Live
 - `glosario.js`: glossary words, photo games and the first-week survey.
 - `videos.js`: YouTube clips and where each one stops to ask. Put the welcome video id in `BIENVENIDA`.
 - `cert.js`: the certificate, and the school and course names.
+- `hoja.html`, `qr.js`: the printable welcome sheet with the code and QR. `qr.js` is qrcode-generator by Kazuhiko Arase (MIT).
 - `app.js`, `estilo.css`, `ilus.js`: the site itself and its drawings.
 - `semana.js`: the office guide.
 - `config.js`: the Google web app address. While it is empty the site runs as an open preview.
