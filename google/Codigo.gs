@@ -142,10 +142,9 @@ function onEdit(e) {
 function moreTries_(n) {
   const h = tab_('w'), v = h.getRange(n, 1, 1, TABS.w[1].length).getValues()[0], c = String(v[col_('w', 'Code') - 1]), D = data_(c), me = D[0] || {}, L = SAFETY.filter(m => locked_(D[m], m, me.mas));
   h.getRange(n, col_('w', 'Give 3 more tries')).setValue(false);
-  if (!L.length) { book_().toast(v[0] + ' is not locked out of any exam.'); return; }
+  if (!L.length) return;
   me.mas = me.mas || {}; L.forEach(m => { const k = key_(D[m], m); me.mas[k] = (+me.mas[k] || 0) + 1; }); save_(c, 0, me);
   add_('log', L.map(m => [new Date(), v[0], modName_(m), 'Office gave 3 more tries', '']));
-  book_().toast('3 more tries for ' + v[0] + ': ' + L.map(modName_).join(' and ') + '. They tap "Ya me dieron más intentos" on their phone.');
 }
 
 /* ---------- saved data ---------- */
