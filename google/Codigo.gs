@@ -9,9 +9,10 @@ const SITE = 'https://nandojoses.github.io/hre/', SCHOOL = 'Highest Roofing Acad
 const MOD = [[1, 'Welcome'], [2, 'Ladders & power lines'], [3, 'Harness & falls'], [4, 'Tools & nail gun'], [5, 'Roof parts'], [6, 'Tear-off'], [7, 'Dry-in'], [8, 'Shingles'], [9, 'Flashing & repairs'], [14, 'Standing seam'], [15, 'TUFF-RIB'], [10, 'Final exam']];
 const CREWS = { Metal: [1, 2, 3, 4, 5, 6, 7, 14, 15, 10], Shingle: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], Both: [1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 10] };
 const JOBS = { 'Helper': 'Ayudante / Laborer', 'Installer': 'Instalador', 'Service tech': 'Técnico de servicio y reparación', 'Teacher (preview)': 'Maestro (vista previa)' }, TEACHER = 'Teacher (preview)';
+const LANGS = ['Spanish', 'English'];
 const SAFETY = [2, 3], TRIES = 3, PASS = 80, YEAR = 365 * 864e5;
 
-const W1 = ['Name', 'Crew', 'Status', 'Passed', 'Average'], W2 = ['Give 3 more tries', 'Ladder & harness taught in person by', 'Date taught', 'First day in the field', 'Ladder refresher due', 'Harness refresher due', 'Time in lessons (min)', 'Started', 'Last seen', 'Certificate', 'Job', 'Active', 'Code', 'Welcome sheet', 'Text to send them', 'Notes'];
+const W1 = ['Name', 'Crew', 'Status', 'Passed', 'Average'], W2 = ['Give 3 more tries', 'Ladder & harness taught in person by', 'Date taught', 'First day in the field', 'Ladder refresher due', 'Harness refresher due', 'Time in lessons (min)', 'Started', 'Last seen', 'Certificate', 'Job', 'Language', 'Active', 'Code', 'Welcome sheet', 'Text to send them', 'Notes'];
 const TABS = {
   home: ['Dashboard', []],
   w: ['Workers', W1.concat(MOD.map(m => m[1]), W2)],
@@ -45,9 +46,9 @@ function day_(d) { return d && d.getTime ? Utilities.formatDate(d, book_().getSp
 function rows_(k, w) { const h = tab_(k), n = h.getLastRow(); return n < 2 ? [] : h.getRange(2, 1, n - 1, w || TABS[k][1].length).getValues(); }
 function findWorker_(code) { const i = col_('w', 'Code') - 1; return rows_('w').findIndex(r => String(r[i]).toUpperCase() === code) + 2; }   // 1 = not found
 function code_() { const L = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', b = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, Utilities.getUuid()); let c = ''; for (let i = 0; i < 6; i++) c += L[(b[i] + 256) % 256 % L.length]; return c; }
-function invite_(name, code) { return `Hola ${String(name).split(' ')[0]}, este es su entrenamiento de Highest Roofing: ${SITE} Su código: ${code} Si necesita ayuda llame al ${PHONE}.`; }
-function sheetUrl_(name, code) { return SITE + 'hoja.html#n=' + encodeURIComponent(String(name)).replace(/'/g, '%27') + '&c=' + encodeURIComponent(code); }
-function sheetLink_(name, code) { return '=HYPERLINK("' + sheetUrl_(name, code) + '","Print")'; }
+function invite_(name, code, lang) { return lang === 'English' ? `Hi ${String(name).split(' ')[0]}, this is your Highest Roofing training: ${SITE} Your code: ${code} If you need help call ${PHONE}.` : `Hola ${String(name).split(' ')[0]}, este es su entrenamiento de Highest Roofing: ${SITE} Su código: ${code} Si necesita ayuda llame al ${PHONE}.`; }
+function sheetUrl_(name, code, lang) { return SITE + 'hoja.html#n=' + encodeURIComponent(String(name)).replace(/'/g, '%27') + '&c=' + encodeURIComponent(code) + (lang === 'English' ? '&l=en' : ''); }
+function sheetLink_(name, code, lang) { return '=HYPERLINK("' + sheetUrl_(name, code, lang) + '","Print")'; }
 function add_(k, list) { if (!list.length) return; const h = tab_(k), n = h.getLastRow() + 1; if (h.getMaxRows() < n + list.length) h.insertRowsAfter(h.getMaxRows(), list.length + 200); h.getRange(n, 1, list.length, list[0].length).setValues(list); }
 function setting_(name) { const r = rows_('set').filter(x => String(x[0]) === name)[0]; return r ? String(r[1]).trim() : ''; }
 function yes_(name) { return setting_(name).toUpperCase() !== 'NO'; }
@@ -74,7 +75,7 @@ function setUp() {
     let h = tab_(k); const T = TABS[k][1];
     if (!h) h = ss.insertSheet(TABS[k][0], i);
     if (!T.length) return;
-    if (k === 'w' && h.getRange(1, 1, 1, h.getMaxColumns()).getValues()[0].indexOf('Welcome sheet') < 0 && h.getLastRow() > 1) h.insertColumnBefore(col_('w', 'Welcome sheet'));
+    if (k === 'w' && h.getLastRow() > 1) ['Language', 'Welcome sheet'].forEach(t => { if (h.getRange(1, 1, 1, h.getMaxColumns()).getValues()[0].indexOf(t) < 0) h.insertColumnBefore(col_('w', t)); });   // columns added after the first version
     if (h.getMaxColumns() < T.length) h.insertColumnsAfter(h.getMaxColumns(), T.length - h.getMaxColumns());
     h.getRange(1, 1, 1, T.length).setValues([T]);
   });
@@ -85,7 +86,7 @@ function setUp() {
     ['Email me when someone passes a module', 'YES', 'YES or NO. You always get the important ones: locked out, reports, a worried survey, and the certificate.']]);
   if (fresh) bringOld_();
   if (tab_('w').getLastRow() < 2) newWorker_('Office', TEACHER, 'Both', 'HRE-' + code_());
-  rows_('w').forEach((r, i) => { const c = String(r[col_('w', 'Code') - 1]); row_(i + 2); if (c && r[col_('w', 'Job') - 1] !== TEACHER) tab_('w').getRange(i + 2, col_('w', 'Welcome sheet')).setValue(sheetLink_(r[0], c)); });
+  rows_('w').forEach((r, i) => { const c = String(r[col_('w', 'Code') - 1]); if (!c) return; if (LANGS.indexOf(r[col_('w', 'Language') - 1]) < 0) { r[col_('w', 'Language') - 1] = LANGS[0]; tab_('w').getRange(i + 2, col_('w', 'Language')).clearDataValidations().setValue(LANGS[0]); } pick_('Language', LANGS, i + 2, 1); row_(i + 2); letter_(i + 2, r); });
   style_(); refresh();
 }
 
@@ -109,36 +110,39 @@ function bringOld_() {
   ['Trabajadores', 'Firmas', 'Actividad', 'Respuestas', 'Datos', 'Ajustes'].forEach(n => { const h = ss.getSheetByName(n); if (h) { h.setName('OLD ' + n); h.hideSheet(); } });
 }
 
-function newWorker_(name, job, crew, code, active) {
+function newWorker_(name, job, crew, code, active, lang) {
   const h = tab_('w'), n = h.getLastRow() + 1, v = TABS.w[1].map(() => ''), set = (t, x) => { v[col_('w', t) - 1] = x; };
-  name = clean_(name, 80); set('Name', name); set('Crew', crew); set('Status', 'Not started'); set('Give 3 more tries', false); set('Job', job); set('Active', active !== false); set('Code', code); if (job !== TEACHER) { set('Welcome sheet', sheetLink_(name, code)); set('Text to send them', invite_(name, code)); }
+  name = clean_(name, 80); lang = lang || LANGS[0]; set('Name', name); set('Language', lang); set('Crew', crew); set('Status', 'Not started'); set('Give 3 more tries', false); set('Job', job); set('Active', active !== false); set('Code', code); if (job !== TEACHER) { set('Welcome sheet', sheetLink_(name, code, lang)); set('Text to send them', invite_(name, code, lang)); }
   add_('w', [v]); lists_(n, 1); return n;
 }
+function pick_(t, L, row, count) { tab_('w').getRange(row, col_('w', t), count, 1).setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(L, true).setAllowInvalid(false).build()); }
+/* The welcome sheet link and the text to send, in the worker's language */
+function letter_(n, v) { const g = t => v[col_('w', t) - 1], c = String(g('Code')); if (c && g('Job') !== TEACHER) tab_('w').getRange(n, col_('w', 'Welcome sheet'), 1, 2).setValues([[sheetLink_(v[0], c, g('Language')), invite_(v[0], c, g('Language'))]]); }
 function lists_(row, count) {
-  const h = tab_('w'), list = (t, L) => h.getRange(row, col_('w', t), count, 1).setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(L, true).setAllowInvalid(false).build());
-  list('Crew', Object.keys(CREWS)); list('Job', Object.keys(JOBS));
+  const h = tab_('w'); pick_('Crew', Object.keys(CREWS), row, count); pick_('Job', Object.keys(JOBS), row, count); pick_('Language', LANGS, row, count);
   h.getRange(row, col_('w', 'Give 3 more tries'), count, 1).insertCheckboxes(); h.getRange(row, col_('w', 'Active'), count, 1).insertCheckboxes();
 }
 function addWorker() {
   const ui = SpreadsheetApp.getUi(), ask = (t, m) => { const r = ui.prompt(t, m || '', ui.ButtonSet.OK_CANCEL); return r.getSelectedButton() === ui.Button.OK ? r.getResponseText().trim() : null; };
   const name = ask('New worker', 'First and last name. It goes on the certificate, so spell it right.'); if (!name) return;
+  const l = ask('Which language? Type 1 or 2', '1 = Spanish\n2 = English'); if (l == null) return;
   const k = ask('Which crew? Type 1, 2 or 3', '1 = Metal\n2 = Shingle\n3 = Both'); if (k == null) return;
   const j = ask('Which job? Type 1, 2 or 3', '1 = Helper\n2 = Installer\n3 = Service tech'); if (j == null) return;
-  const pick = (L, x) => L[Math.min(L.length, Math.max(1, +x || 1)) - 1], c = code_();
-  const n = newWorker_(name, pick(Object.keys(JOBS).slice(0, 3), j), pick(Object.keys(CREWS), k), c); row_(n); refresh();
-  welcome_(name, c);
+  const pick = (L, x) => L[Math.min(L.length, Math.max(1, +x || 1)) - 1], c = code_(), lang = pick(LANGS, l);
+  const n = newWorker_(name, pick(Object.keys(JOBS).slice(0, 3), j), pick(Object.keys(CREWS), k), c, true, lang); row_(n); refresh();
+  welcome_(name, c, lang);
 }
 /* Window with the code, the sheet to print and the text to send */
-function welcome_(name, code) {
+function welcome_(name, code, lang) {
   const e = t => String(t).replace(/[&<>"']/g, x => '&#' + x.charCodeAt(0) + ';');
   const html = `<style>body{font:15px/1.5 Arial,sans-serif;color:${C.dark};margin:4px 8px}.c{font-size:40px;font-weight:bold;letter-spacing:7px;background:${C.cream};border-radius:8px;padding:12px;text-align:center;margin:6px 0 14px}a,button{display:block;width:100%;box-sizing:border-box;text-align:center;font:bold 16px Arial,sans-serif;padding:14px;border:0;border-radius:8px;cursor:pointer;text-decoration:none}a{background:${C.dark};color:#fff}button{background:#fff;box-shadow:inset 0 0 0 2px ${C.line};margin-top:8px;color:${C.dark}}textarea{width:100%;box-sizing:border-box;font:14px/1.4 Arial,sans-serif;border:1px solid ${C.line};border-radius:8px;padding:10px;margin-top:4px}p{margin:16px 0 0}</style>
-<div>Code for <b>${e(name)}</b></div><div class="c">${e(code)}</div><a href="${e(sheetUrl_(name, code))}" target="_blank">Open the welcome sheet to print</a><p>Or text them this:</p><textarea id="t" rows="4" readonly>${e(invite_(name, code))}</textarea><button onclick="var t=document.getElementById('t');t.select();document.execCommand('copy');this.textContent='Copied'">Copy the text</button>`;
+<div>Code for <b>${e(name)}</b></div><div class="c">${e(code)}</div><a href="${e(sheetUrl_(name, code, lang))}" target="_blank">Open the welcome sheet to print</a><p>Or text them this:</p><textarea id="t" rows="4" readonly>${e(invite_(name, code, lang))}</textarea><button onclick="var t=document.getElementById('t');t.select();document.execCommand('copy');this.textContent='Copied'">Copy the text</button>`;
   SpreadsheetApp.getUi().showModalDialog(HtmlService.createHtmlOutput(html).setWidth(430).setHeight(430), 'New hire');
 }
 function printSheet() {
   const h = book_().getActiveSheet(), n = h.getActiveCell().getRow(), v = h.getName() === TABS.w[0] && n > 1 ? h.getRange(n, 1, 1, TABS.w[1].length).getValues()[0] : null;
   if (!v || !v[col_('w', 'Code') - 1] || v[col_('w', 'Job') - 1] === TEACHER) { SpreadsheetApp.getUi().alert('In the Workers tab, click on the person\'s row first. Then try again.'); return; }
-  welcome_(v[0], v[col_('w', 'Code') - 1]);
+  welcome_(v[0], v[col_('w', 'Code') - 1], v[col_('w', 'Language') - 1]);
 }
 function testEmail() { mail_('Test', 'If you got this, the training emails work.'); }
 
@@ -146,10 +150,10 @@ function testEmail() { mail_('Test', 'If you got this, the training emails work.
 function onEdit(e) {
   if (!e || !e.range) return; const h = e.range.getSheet(); if (h.getName() === TABS.rep[0] || h.getName() === TABS.sur[0]) return refresh(); if (h.getName() !== TABS.w[0]) return;
   const r1 = e.range.getRow(), r2 = r1 + e.range.getNumRows() - 1, c1 = e.range.getColumn(), c2 = c1 + e.range.getNumColumns() - 1, hit = t => { const c = col_('w', t); return c >= c1 && c <= c2; };
-  if (!['Crew', 'Give 3 more tries', 'Active', 'Job', 'Name', 'Ladder & harness taught in person by', 'Date taught', 'First day in the field'].some(hit)) return;
+  if (!['Crew', 'Give 3 more tries', 'Active', 'Job', 'Language', 'Name', 'Ladder & harness taught in person by', 'Date taught', 'First day in the field'].some(hit)) return;
   for (let n = Math.max(2, r1); n <= Math.min(r2, h.getLastRow()); n++) {
     if (hit('Give 3 more tries') && h.getRange(n, col_('w', 'Give 3 more tries')).getValue() === true) moreTries_(n);
-    if (hit('Name')) { const v = h.getRange(n, 1, 1, TABS.w[1].length).getValues()[0], c = v[col_('w', 'Code') - 1]; if (c && v[col_('w', 'Job') - 1] !== TEACHER) h.getRange(n, col_('w', 'Welcome sheet'), 1, 2).setValues([[sheetLink_(v[0], c), invite_(v[0], c)]]); }
+    if (hit('Name') || hit('Language') || hit('Job')) letter_(n, h.getRange(n, 1, 1, TABS.w[1].length).getValues()[0]);
     row_(n);
   }
   refresh();
@@ -194,18 +198,19 @@ function row_(n, D) {
 function doGet() { return json_({ ok: true, message: SCHOOL + ': running' }); }
 function doPost(e) {
   let o; try { o = JSON.parse(e.postData.contents); } catch (x) { return json_({ ok: false, error: 'Mensaje no válido' }); }
-  const cache = CacheService.getScriptCache(), bad = +(cache.get('bad') || 0); if (bad > 60) return json_({ ok: false, error: 'Demasiados intentos. Espere unos minutos.' });
-  if (!tab_('db')) return json_({ ok: false, error: 'La oficina está actualizando la página. Intente en unos minutos.' });
+  const no = (es, en) => json_({ ok: false, error: o.l === 'en' ? en : es });
+  const cache = CacheService.getScriptCache(), bad = +(cache.get('bad') || 0); if (bad > 60) return no('Demasiados intentos. Espere unos minutos.', 'Too many tries. Wait a few minutes.');
+  if (!tab_('db')) return no('La oficina está actualizando la página. Intente en unos minutos.', 'The office is updating the site. Try again in a few minutes.');
   const c = String(o.c || '').trim().toUpperCase().slice(0, 16), n = c ? findWorker_(c) : 1;
-  if (n < 2) { cache.put('bad', String(bad + 1), 600); return json_({ ok: false, error: 'No encontramos ese código. Revíselo o llame a la oficina.' }); }
-  const v = tab_('w').getRange(n, 1, 1, TABS.w[1].length).getValues()[0], g = t => v[col_('w', t) - 1], w = { n: n, c: c, name: String(g('Name')), crew: CREWS[g('Crew')] ? g('Crew') : 'Shingle', teacher: g('Job') === TEACHER, started: g('Started'), by: g('Ladder & harness taught in person by'), on: g('Date taught'), job: g('Job') };
-  if (g('Active') !== true) return json_({ ok: false, error: 'Este código ya no está activo. Llame a la oficina.' });
-  if (o.a === 'entrar') { const D = data_(c), me = D[0] || {}; delete D[0]; return json_(Object.assign(person_(w, me), { ok: true, nombre: w.name, puesto: JOBS[w.job] || '', maestro: w.teacher, dias: D })); }
+  if (n < 2) { cache.put('bad', String(bad + 1), 600); return no('No encontramos ese código. Revíselo o llame a la oficina.', 'We can\'t find that code. Check it or call the office.'); }
+  const v = tab_('w').getRange(n, 1, 1, TABS.w[1].length).getValues()[0], g = t => v[col_('w', t) - 1], w = { n: n, c: c, name: String(g('Name')), crew: CREWS[g('Crew')] ? g('Crew') : 'Shingle', teacher: g('Job') === TEACHER, started: g('Started'), by: g('Ladder & harness taught in person by'), on: g('Date taught'), job: g('Job'), lang: g('Language') === 'English' ? 'en' : 'es' };
+  if (g('Active') !== true) return no('Este código ya no está activo. Llame a la oficina.', 'This code is no longer active. Call the office.');
+  if (o.a === 'entrar') { const D = data_(c), me = D[0] || {}; delete D[0]; return json_(Object.assign(person_(w, me), { ok: true, nombre: w.name, puesto: w.lang === 'en' ? w.job : JOBS[w.job] || '', maestro: w.teacher, dias: D })); }
   if (o.a === 'guardar') return store_(o, w);
   if (o.a === 'cert') return cert_(o, w);
   return json_({ ok: false, error: 'Mensaje no válido' });
 }
-function person_(w, me) { return { crew: w.crew === 'Both' ? 'Ambos' : w.crew, mas: me.mas || {}, enc: me.enc || {}, fot: me.fot || {}, firmas: String(w.by || '').trim() ? { caidas: { n: String(w.by), f: day_(w.on) } } : {} }; }
+function person_(w, me) { return { lang: w.lang, crew: w.crew === 'Both' ? 'Ambos' : w.crew, mas: me.mas || {}, enc: me.enc || {}, fot: me.fot || {}, firmas: String(w.by || '').trim() ? { caidas: { n: String(w.by), f: day_(w.on) } } : {} }; }
 
 function store_(o, w) {
   const d = Math.floor(+o.d), mod = d > 0 && modName_(d);
@@ -263,12 +268,14 @@ function missed_(A) {
 
 /* The certificate: one copy to the office, and to the worker's email if they ask */
 function cert_(o, w) {
-  const D = data_(w.c), me = D[0] || {}, L = CREWS[w.crew], pdf = String(o.pdf || ''); if (!w.teacher && !L.every(m => passed_(D[m], m))) return json_({ ok: false, error: 'Todavía faltan módulos por aprobar.' });
-  if (pdf.length > 2.5e6 || pdf.slice(0, 5) !== 'JVBER') return json_({ ok: false, error: 'No se pudo leer el certificado.' });
+  const no_ = (es, en) => json_({ ok: false, error: o.l === 'en' ? en : es });
+  const D = data_(w.c), me = D[0] || {}, L = CREWS[w.crew], pdf = String(o.pdf || ''); if (!w.teacher && !L.every(m => passed_(D[m], m))) return no_('Todavía faltan módulos por aprobar.', 'There are still modules to pass.');
+  if (pdf.length > 2.5e6 || pdf.slice(0, 5) !== 'JVBER') return no_('No se pudo leer el certificado.', 'The certificate could not be read.');
   const no = clean_(o.num, 30), to = String(o.correo || '').trim(), file = Utilities.newBlob(Utilities.base64Decode(pdf), 'application/pdf', `Certificate ${w.name.replace(/[^\wÀ-ÿ ]/g, '')}.pdf`), opt = { attachments: [file], name: SCHOOL };
   if (to) {
-    const k = 'cert' + w.c, cache = CacheService.getScriptCache(), n = +(cache.get(k) || 0); if (!/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(to) || to.length > 120) return json_({ ok: false, error: 'Revise el correo.' }); if (n >= 4) return json_({ ok: false, error: 'Ya se mandó varias veces. Intente más tarde.' }); cache.put(k, String(n + 1), 21600);
-    MailApp.sendEmail(to, `Su certificado: ${COURSE}`, `Felicidades, ${w.name}.\n\nAquí está su certificado de ${COURSE}, de ${SCHOOL}. Guárdelo.\n\nHighest Roofing & Exteriors\n${PHONE}`, opt);
+    const k = 'cert' + w.c, cache = CacheService.getScriptCache(), n = +(cache.get(k) || 0); if (!/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(to) || to.length > 120) return no_('Revise el correo.', 'Check the email address.'); if (n >= 4) return no_('Ya se mandó varias veces. Intente más tarde.', 'It was already sent several times. Try later.'); cache.put(k, String(n + 1), 21600);
+    if (w.lang === 'en') MailApp.sendEmail(to, `Your certificate: ${COURSE}`, `Congratulations, ${w.name}.\n\nHere is your ${COURSE} certificate from ${SCHOOL}. Keep it.\n\nHighest Roofing & Exteriors\n${PHONE}`, opt);
+    else MailApp.sendEmail(to, `Su certificado: ${COURSE}`, `Felicidades, ${w.name}.\n\nAquí está su certificado de ${COURSE}, de ${SCHOOL}. Guárdelo.\n\nHighest Roofing & Exteriors\n${PHONE}`, opt);
     add_('log', [[new Date(), w.name, '', 'Emailed certificate to', clean_(to)]]); return json_({ ok: true });
   }
   if (w.teacher || me.cert === no) return json_({ ok: true });
@@ -326,8 +333,8 @@ function style_() {
   const H = tab_('home'); if (H.getMaxColumns() > 7) H.deleteColumns(8, H.getMaxColumns() - 7); H.setHiddenGridlines(true); wide(H, [18, 220, 200, 200, 350, 190, 18]); H.setTabColor(C.gold); H.setRowHeight(1, 54); H.setRowHeight(3, 6); H.setRowHeight(5, 56);
   const w = tab_('w'), m = w.getMaxRows() - 1, m1 = W1.length + 1, A = w.getRange(2, m1, m, MOD.length), a = 'F2', id = t => col_('w', t);
   w.setFrozenColumns(1); w.setTabColor(C.dark); A.setNumberFormat('0%').setHorizontalAlignment('center').setFontWeight('bold'); w.getRange(2, 4, m, 2).setNumberFormat('0%').setHorizontalAlignment('center'); w.getRange(2, 4, m, 1).setNumberFormat('@');
-  wide(w, [190, 80, 110, 74, 78].concat(MOD.map(() => 92), [92, 180, 92, 100, 100, 100, 92, 140, 140, 130, 120, 64, 100, 110, 330, 240])); w.setRowHeight(1, 64);
-  w.getRange(1, id('Give 3 more tries'), 1, 4).setBackground(C.gold).setFontColor(C.dark);   // the columns the office fills in
+  wide(w, [190, 80, 110, 74, 78].concat(MOD.map(() => 92), [92, 180, 92, 100, 100, 100, 92, 140, 140, 130, 120, 84, 64, 100, 110, 330, 240])); w.setRowHeight(1, 64);
+  w.getRange(1, id('Give 3 more tries'), 1, 4).setBackground(C.gold).setFontColor(C.dark); w.getRange(1, id('Language')).setBackground(C.gold).setFontColor(C.dark);   // the columns the office fills in
   ['Date taught', 'First day in the field', 'Ladder refresher due', 'Harness refresher due'].forEach(t => w.getRange(2, id(t), m, 1).setNumberFormat('m/d/yyyy').setHorizontalAlignment('center'));
   ['Date taught', 'First day in the field'].forEach(t => w.getRange(2, id(t), m, 1).setDataValidation(SpreadsheetApp.newDataValidation().requireDate().setAllowInvalid(false).setHelpText('Double-click to pick a date.').build()));
   ['Started', 'Last seen'].forEach(t => w.getRange(2, id(t), m, 1).setNumberFormat('mmm d, h:mm am/pm').setHorizontalAlignment('left'));

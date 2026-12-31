@@ -38,4 +38,4 @@ const ICO=[
 [/madera|deck|techo|ridge|eave|valley|shingle|panel|metal/i,'M2 12L12 4l10 8M5 10v10h14V10'],
 [/mid|cort|marc|chalk|pulgada/i,'M3 8h18v8H3zM7 8v4M11 8v3M15 8v4M19 8v3']
 ];
-const icono=t=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${(ICO.find(i=>i[0].test(t))||[0,'M4 12l5 6L20 6'])[1]}"/></svg>`;
+const icono=t=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${((typeof t==='number'?ICO[t]:ICO.find(i=>i[0].test(t)))||[0,'M4 12l5 6L20 6'])[1]}"/></svg>`;

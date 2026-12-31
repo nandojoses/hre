@@ -1,0 +1,269 @@
+toLocaleDateString('es-US'¦¦toLocaleDateString('en-US'
+'Vista previa'¦¦'Preview'
+'Guardando…'¦¦'Saving…'
+'Guardado ✓'¦¦'Saved ✓'
+'Sin señal. Se guarda en este teléfono.'¦¦'No signal. Saved on this phone.'
+'No hay conexión. Revise su señal e intente otra vez.'¦¦'No connection. Check your signal and try again.'
+'No encontramos ese código. Revíselo o llame a la oficina: '¦¦'We can\'t find that code. Check it or call the office: '
+'Salir';¦¦'Sign out';
+'¿No entiende algo, o algo está mal?'¦¦'Don\'t understand something, or something wrong?'
+textContent='Avisar a la oficina'¦¦textContent='Tell the office'
+$('#foto .btn').textContent='Cerrar'¦¦$('#foto .btn').textContent='Close'
+({Ambos:'Ambos'})¦¦({Ambos:'Both'})
+15:'TUFF-RIB con tornillos',10:'Limpieza y examen final'¦¦15:'TUFF-RIB with screws',10:'Cleanup and final exam'
+['Seguridad','#a5301c'¦¦['Safety','#a5301c'
+['Cierre','#24744a'¦¦['Finish','#24744a'
+['Techo','#2f5d7c'¦¦['Roof','#2f5d7c'
+['Empiece aquí'¦¦['Start here'
+Sin nota</span>¦¦No grade</span>
+['lec','Lección'],['jue','Práctica'],['cas','Caso real'],['exa',n===10?'Examen final':'Examen']¦¦['lec','Lesson'],['jue','Practice'],['cas','Real case'],['exa',n===10?'Final exam':'Exam']
+/es[-_](US|MX|419)/i¦¦/en[-_]US/i
+/^es/i¦¦/^en/i
+b.textContent='Parar'¦¦b.textContent='Stop'
+u.lang=v?.lang||'es-US'¦¦u.lang=v?.lang||'en-US'
+this.b.textContent='Escuchar'¦¦this.b.textContent='Listen'
+'','Inicio',¦¦'','Home',
+'modulos','Módulos',¦¦'modulos','Modules',
+'notas','Notas',¦¦'notas','Grades',
+'glosario','Glosario','M¦¦'glosario','Glossary','M
+['cuenta','Cuenta','']¦¦['cuenta','Account','']
+['guia','Guía',¦¦['guia','Guide',
+['oficina','Oficina',¦¦['oficina','Office',
+<span>Vista previa del crew:</span>¦¦<span>Crew preview:</span>
+aria-label="Idioma"><span>Idioma:</span>¦¦aria-label="Language"><span>Language:</span>
+'Un compañero del crew, con arnés, pone underlayment en un techo'¦¦'One of our crew, wearing a harness, putting underlayment on a roof'
+'Techo de standing seam terminado'¦¦'Finished standing seam roof'
+'Techo de shingles terminado'¦¦'Finished shingle roof'
+aria-label="Sus módulos"¦¦aria-label="Your modules"
+`Módulo ${num(n)}: ${nom(n)}. ${ok?'Aprobado':abierto(n)?'Abierto':'Todavía cerrado'}`¦¦`Module ${num(n)}: ${nom(n)}. ${ok?'Passed':abierto(n)?'Open':'Still locked'}`
+${fin?'Terminó, ':'Hola, '}¦¦${fin?'You did it, ':'Hi, '}
+'Aprobó todos los módulos. Aquí está su certificado.'¦¦'You passed every module. Here is your certificate.'
+`Lleva ${ok} de ${M.length} módulos. Cada uno que aprueba llena una barra.`¦¦`You have ${ok} of ${M.length} modules. Each one you pass fills a bar.`
+${ok||s[1][0]!=='lec'?'Seguir':'Empezar'}: ${s[1][1].toLowerCase()} del módulo ${num(s[0])}¦¦${ok||s[1][0]!=='lec'?'Continue':'Start'}: module ${num(s[0])} ${s[1][1].toLowerCase()}
+<h2 class="tit">Sus módulos</h2>¦¦<h2 class="tit">Your modules</h2>
+aria-label="${v}% hecho"¦¦aria-label="${v}% done"
+`<span class="pct">Se abre al aprobar el módulo ${num(antes(n))}</span>`¦¦`<span class="pct">Opens when you pass module ${num(antes(n))}</span>`
+<h3>Antes de subir a un techo</h3><p>Esta página no reemplaza a una persona. No suba a ningún techo hasta que alguien con experiencia le enseñe en persona la escalera y el arnés.</p><p>La oficina ve lo que hace aquí: sus lecciones, sus respuestas, sus notas y el tiempo en cada parte.</p>¦¦<h3>Before you get on a roof</h3><p>This site doesn't replace a person. Don't get on any roof until someone with experience teaches you the ladder and the harness in person.</p><p>The office can see what you do here: your lessons, answers, grades and time on each part.</p>
+title="Video de bienvenida"¦¦title="Welcome video"
+<h2>Por hacer</h2>¦¦<h2>To do</h2>
+<small>Módulo ${num(n)}: ${nom(n)}</small>¦¦<small>Module ${num(n)}: ${nom(n)}</small>
+'<p>Nada pendiente. Ya terminó todo.</p>'¦¦'<p>Nothing left. You finished everything.</p>'
+<h2>Notas recientes</h2>¦¦<h2>Recent grades</h2>
+<b>${n===10?'Examen final':'Examen'}</b>¦¦<b>${n===10?'Final exam':'Exam'}</b>
+Ver todas las notas¦¦See all grades
+'<p>Aquí van a salir sus notas cuando tome un examen.</p>'¦¦'<p>Your grades will show here once you take an exam.</p>'
+<b>${M.filter(paso).length} de ${M.length}</b><span>Módulos aprobados</span>¦¦<b>${M.filter(paso).length} of ${M.length}</b><span>Modules passed</span>
+<span>Tiempo en las lecciones</span>¦¦<span>Time in lessons</span>
+<span>Empezó</span>¦¦<span>Started</span>
+<h2 class="tit">Ajustes</h2>¦¦<h2 class="tit">Settings</h2>
+'Tamaño de letra','Para leer más fácil en el teléfono.',[[1,'Normal'],[1.12,'Grande'],[1.25,'Más grande']]¦¦'Text size','Easier to read on your phone.',[[1,'Normal'],[1.12,'Large'],[1.25,'Larger']]
+'Velocidad de la voz','Para cuando toca “Escuchar” en una lección.',[[.75,'Lenta'],[.95,'Normal'],[1.15,'Rápida']]¦¦'Voice speed','For when you tap “Listen” in a lesson.',[[.75,'Slow'],[.95,'Normal'],[1.15,'Fast']]
+Probar la voz¦¦Test the voice
+<h2 class="tit">Su información</h2>¦¦<h2 class="tit">Your information</h2>
+<dt>Nombre</dt>¦¦<dt>Name</dt>
+<dt>Puesto</dt><dd>${esc(P.puesto||'Sin puesto')}</dd>¦¦<dt>Job</dt><dd>${esc(P.puesto||'Not set')}</dd>
+<dt>Idioma</dt><dd>Español</dd>¦¦<dt>Language</dt><dd>English</dd>
+<dt>Certificado</dt>¦¦<dt>Certificate</dt>
+Ver y bajar</a>¦¦View and download</a>
+Ver una muestra</a>¦¦See a sample</a>
+'Sale al aprobar todos los módulos'¦¦'You get it when you pass every module'
+${n===2?'Repaso de escaleras':'Repaso de arnés'}¦¦${n===2?'Ladder refresher':'Harness refresher'}
+Le toca ahora</a>¦¦Due now</a>
+<dt>Oficina</dt>¦¦<dt>Office</dt>
+Si algo está mal, llame a la oficina para que lo cambie.¦¦If something is wrong, call the office so they can change it.
+Salir de esta cuenta¦¦Sign out of this account
+Solo en esta vista previa: borrar mi progreso¦¦Preview only: erase my progress
+'Así se va a oír la lección. Primero la seguridad, después el techo.'¦¦'This is how the lesson will sound. Safety first, then the roof.'
+<h2>Su certificado está listo</h2><p>${ESCUELA.curso}, de ${ESCUELA.nombre}.</p>¦¦<h2>Your certificate is ready</h2><p>${ESCUELA.curso}, from ${ESCUELA.nombre}.</p>
+Ver mi certificado</a>¦¦See my certificate</a>
+Ambos:'metal y shingle'¦¦Ambos:'metal and shingle'
+arch='Certificado '+¦¦arch='Certificate '+
+<h1>Certificado</h1><p>${ok?'Es suyo. Guárdelo en su teléfono.':'Así se va a ver cuando apruebe todos los módulos.'}</p>¦¦<h1>Certificate</h1><p>${ok?'It\'s yours. Save it on your phone.':'This is what it will look like when you pass every module.'}</p>
+Dibujando el certificado…¦¦Making the certificate…
+Bajar en PDF¦¦Download PDF
+Guardar como foto¦¦Save as a photo
+Mandar a mi teléfono o WhatsApp¦¦Send to my phone or WhatsApp
+<b>Mandármelo por correo</b>¦¦<b>Email it to me</b>
+placeholder="nombre@gmail.com"¦¦placeholder="name@gmail.com"
+<button class="btn sec">Mandar</button>¦¦<button class="btn sec">Send</button>
+La oficina recibe una copia sola, en cuanto usted aprueba el examen final.¦¦The office gets a copy automatically as soon as you pass the final exam.
+im.alt=`Certificado de ${P.nombre}`¦¦im.alt=`Certificate for ${P.nombre}`
+title:'Certificado'¦¦title:'Certificate'
+'En la vista previa no se manda. En la página real le llega el PDF.'¦¦'The preview doesn\'t send. On the real site you get the PDF.'
+'Primero apruebe todos los módulos.'¦¦'Pass every module first.'
+'Mandando…'¦¦'Sending…'
+'Listo. Revise su correo, también en “spam”.'¦¦'Done. Check your email, and the spam folder too.'
+'No hay conexión. Intente otra vez.'¦¦'No connection. Try again.'
+${ESCUELA.nombre}. Lecciones cortas, fotos de nuestros trabajos y exámenes antes de salir al campo.¦¦${ESCUELA.nombre}. Short lessons, photos from our jobs and exams before you go out in the field.
+Escriba el código que le dio la oficina¦¦Type the code the office gave you
+<button class="btn">Entrar</button>¦¦<button class="btn">Sign in</button>
+class="otroi" data-l="en" lang="en">English¦¦class="otroi" data-l="es" lang="es">Español
+'Entrando…'¦¦'Signing in…'
+b.textContent='Entrar'¦¦b.textContent='Sign in'
+`${dia(n).leccion.length} partes`¦¦`${dia(n).leccion.length} parts`
+'Ponga a prueba lo que leyó'¦¦'Try out what you read'
+'2 preguntas: una para escoger y una para escribir':'¿Qué haría usted?'¦¦'2 questions: one to pick and one to write':'What would you do?'
+preguntas. Pasa con ${minimo(n)}%`¦¦questions. ${minimo(n)}% to pass`
+['Sin empezar','Empezado, falta terminar','Completo'][e]¦¦['Not started','Started, not finished','Complete'][e]
+<h1>Módulos</h1><p>Ábralos en orden. Cada uno se abre cuando aprueba el anterior.</p>¦¦<h1>Modules</h1><p>Go in order. Each one opens when you pass the one before it.</p>
+`Se abre al aprobar el módulo ${num(antes(n))}`}</small>¦¦`Opens when you pass module ${num(antes(n))}`}</small>
+<h1>Notas</h1><p>Necesita ${MINIMO}% para pasar. En escaleras y arnés necesita 100%, porque es seguridad.</p>¦¦<h1>Grades</h1><p>You need ${MINIMO}% to pass. Ladders and harness need 100%, because it's safety.</p>
+<span>Promedio</span>¦¦<span>Average</span>
+<span>Exámenes tomados</span>¦¦<span>Exams taken</span>
+<th>Módulo</th><th>Mejor nota</th><th>Intentos</th>¦¦<th>Module</th><th>Best grade</th><th>Tries</th>
+90 a 100%¦¦90 to 100%
+80 a 89%¦¦80 to 89%
+No pasó: repetir¦¦Didn't pass: retake
+<a href="#modulos">Módulos</a>¦¦<a href="#modulos">Modules</a>
+aria-label="Partes del módulo"¦¦aria-label="Parts of the module"
+'Falta terminar la otra práctica.':'Falta terminar la práctica.'¦¦'Finish the other practice.':'Finish the practice.'
+'Faltan las dos preguntas.':a?'Falta escoger la respuesta correcta de arriba.':'Falta contestar “Con sus palabras” y mandarla.'¦¦'Answer both questions.':a?'Pick the right answer above.':'Answer “In your own words” and send it.'
+'Seguir: '+s[1]¦¦'Next: '+s[1]
+aria-label="Ver foto grande: ${esc(t)}"¦¦aria-label="See bigger photo: ${esc(t)}"
+<h3>Así sí</h3>¦¦<h3>Do this</h3>
+<h3>Así no</h3>¦¦<h3>Not this</h3>
+Los videos se abren en Facebook y están en inglés.¦¦The videos open on Facebook.
+.replace(' : ',' a ')¦¦.replace(' : ',' to ')
+'Así sí: '¦¦'Do this: '
+'Así no: '¦¦'Not this: '
+aria-label="Partes de la lección"¦¦aria-label="Parts of the lesson"
+aria-label="Parte ${i+1}:¦¦aria-label="Part ${i+1}:
+id="oir">Escuchar</button>'¦¦id="oir">Listen</button>'
+id="atras">Atrás¦¦id="atras">Back
+<span class="opc">Opcional</span>¦¦<span class="opc">Optional</span>
+`Parte ${LI+1} de ${N}`¦¦`Part ${LI+1} of ${N}`
+LI<N-1?'Siguiente':X.vis.length<N?'Ver lo que falta':'Terminar la lección'¦¦LI<N-1?'Next':X.vis.length<N?'See what\'s left':'Finish the lesson'
+min · se detiene ${N} veces para preguntarle`¦¦min · stops ${N} times to ask you a question`
+`Ya lo vio: ${g().b} de ${N} bien a la primera`¦¦`Watched: ${g().b} of ${N} right the first time`
+if(v.dob)c.append(pasosEs());else c.append(el('p','dob','Este video no tiene voz. Solo mire.'));¦¦if(!v.dob)c.append(el('p','dob','This video has no talking. Just watch.'));
+'Ver otra vez':'Ver el video'¦¦'Watch again':'Watch the video'
+if(v.dob)c.append(avisoEs());¦¦
+'Abriendo el video…'¦¦'Opening the video…'
+`Pregunta ${i+1} de ${N} más adelante. Ponga atención.`:'Ya contestó todo. Vea el final.'¦¦`Question ${i+1} of ${N} coming up. Pay attention.`:'You answered everything. Watch the end.'
+`Video “${v.t}”: ${bien} de ${N} bien a la primera`¦¦`Video “${v.t}”: ${bien} of ${N} right the first time`
+el('p','cont',`Pregunta ${i+1} de ${N}`)¦¦el('p','cont',`Question ${i+1} of ${N}`)
+si?w:'Intente otra vez.',si?'Correcto.':'Todavía no.'¦¦si?w:'Try again.',si?'Correct.':'Not yet.'
+luego&&i>=N?'Terminar':'Seguir'¦¦luego&&i>=N?'Finish':'Continue'
+'Ver otra vez esta parte'¦¦'Watch this part again'
+'Repitiendo esta parte…'¦¦'Replaying this part…'
+El video no se pudo abrir aquí. <a href="${url}" target="_blank" rel="noopener">Ábralo en YouTube</a>, véalo hasta el minuto ${mmss(v.a)} y conteste abajo.¦¦The video couldn't open here. <a href="${url}" target="_blank" rel="noopener">Open it on YouTube</a>, watch until ${mmss(v.a)} and answer below.
+hl:'es-US',cc_lang_pref:'es'¦¦hl:'en',cc_lang_pref:'en'
+b||(ok?'Correcto.':'No.')¦¦b||(ok?'Correct.':'No.')
+'Todo correcto.':'Repita la práctica para fijar lo que falló.'¦¦'All correct.':'Do the practice again to lock in what you missed.'
+'Repetir la práctica'¦¦'Practice again'
+(i+1)+' de '+items.length¦¦(i+1)+' of '+items.length
+'Siguiente':'Ver resultado'¦¦'Next':'See result'
+opciones(c,['Sí','No']¦¦opciones(c,['Yes','No']
+`Después de “${j.pasos[k-1]}” va otro paso.`:'Hay un paso antes de ese.','Todavía no.'¦¦`Another step comes after “${j.pasos[k-1]}”.`:'There\'s a step before that one.','Not yet.'
+`Terminó con ${err} ${err===1?'error':'errores'}.`:'Orden perfecto.'¦¦`You finished with ${err} ${err===1?'mistake':'mistakes'}.`:'Perfect order.'
+el('button','btn sec','Repetir')¦¦el('button','btn sec','Do it again')
+`Toque: ${it[3]}`¦¦`Tap: ${it[3]}`
+`Era la ${it[0]}. `¦¦`It was ${it[0]}. `
+s.textContent=`Encontró ${ya.size} de ${j.pts.length}`¦¦s.textContent=`You found ${ya.size} of ${j.pts.length}`
+`Ahí no. Encontró ${ya.size} de ${j.pts.length}`¦¦`Not there. You found ${ya.size} of ${j.pts.length}`
+'Mostrar los que faltan'¦¦'Show the rest'
+[12,'casa de un piso'],[20,'casa de dos pisos'],[24,'casa alta']¦¦[12,'one-story house'],[20,'two-story house'],[24,'tall house']
+`Para una ${t}, la escalera trabaja a ${L} pies de largo. ¿Dónde va la base?`¦¦`For a ${t}, the ladder works at ${L} feet of length. Where does the base go?`
+aria-label="Escalera con la base a ${b} pies de la pared"¦¦aria-label="Ladder with the base ${b} feet from the wall"
+`Distancia de la base a la pared: ${b} pies`¦¦`Distance from the base to the wall: ${b} feet`
+el('button','btn','Revisar')¦¦el('button','btn','Check')
+`${L} dividido entre 4 son ${L/4} pies. ${ok?'La escalera queda firme.':+sl.value<L/4?'Muy cerca de la pared se va para atrás.':'Muy lejos de la pared se resbala.'}`¦¦`${L} divided by 4 is ${L/4} feet. ${ok?'The ladder stands firm.':+sl.value<L/4?'Too close to the wall and it tips back.':'Too far from the wall and it slides.'}`
+['Está bien','Hundido','Levantado','Chueco','Muy alto','Muy bajo']¦¦['It\'s right','Sunk','Sticking up','Crooked','Too high','Too low']
+['Derecho, al ras y en la zona marcada.','La cabeza rompió el shingle. Baje la presión.','La cabeza quedó arriba y va a romper el shingle de encima. Suba la presión o termínelo con martillo.','La cabeza entró de lado y corta el shingle. Ponga la pistola plana.','Quedó arriba de la zona. No agarra las dos capas.','Quedó en la parte que se ve. Ahí entra el agua.']¦¦['Straight, flush and in the marked zone.','The head broke the shingle. Turn the pressure down.','The head is sticking up and will break the shingle above it. Turn the pressure up or finish it with a hammer.','The head went in sideways and cuts the shingle. Hold the gun flat.','It\'s above the zone. It misses one of the two layers.','It\'s in the part that shows. Water gets in there.']
+aria-label="Un clavo visto de frente y de lado"¦¦aria-label="A nail seen from the front and the side"
+>Zona de clavos</text>¦¦>Nail zone</text>
+>De lado</text>¦¦>Side view</text>
+>Madera</text>¦¦>Wood</text>
+Ya la hizo: ${r[i]??X.j}%. Puede repetirla.¦¦Done: ${r[i]??X.j}%. You can do it again.
+ok?'Buena decisión.':'Piénselo otra vez.'¦¦ok?'Good decision.':'Think about it again.'
+'Ya la contestó bien.'¦¦'You already got this one right.'
+<h2>Con sus palabras</h2>¦¦<h2>In your own words</h2>
+Puede usar el micrófono de su teclado. La oficina lee su respuesta.¦¦You can use the microphone on your keyboard. The office reads your answer.
+'Guardar cambios':'Mandar respuesta'¦¦'Save changes':'Send answer'
+'La oficina la va a leer.','Respuesta guardada.'¦¦'The office will read it.','Answer saved.'
+'Puede cambiarla si quiere.','Ya la mandó.'¦¦'You can change it if you want.','Already sent.'
+<h2>${D.final?'Examen final':'Examen'}</h2><p class="ent">Se abre cuando termine esto:</p>¦¦<h2>${D.final?'Final exam':'Exam'}</h2><p class="ent">It opens when you finish this:</p>
+estadoDe(n,k)===1?'Empezado, falta terminar':'Sin empezar'¦¦estadoDe(n,k)===1?'Started, not finished':'Not started'
+Solo en esta vista previa: abrir el examen¦¦Preview only: open the exam
+<h2>${rp?'Repaso de cada año':D.final?'Examen final':'Examen'}</h2>¦¦<h2>${rp?'Yearly refresher':D.final?'Final exam':'Exam'}</h2>
+Pasó este examen el ${fecha(ultimo(n))}. La seguridad se repasa cada año. Si no se acuerda bien, <a href="#m-${n}/lec">lea la lección otra vez</a> primero.¦¦You passed this exam on ${fecha(ultimo(n))}. Safety gets refreshed every year. If you don't remember it well, <a href="#m-${n}/lec">read the lesson again</a> first.
+<dd>preguntas</dd>¦¦<dd>questions</dd>
+<dd>para pasar</dd>¦¦<dd>to pass</dd>
+<dd>minutos</dd>¦¦<dd>minutes</dd>
+Conteste usted solo, sin salir de esta página.¦¦Answer on your own, without leaving this page.
+'Cada intento trae otras preguntas. Si empieza el examen y se sale, cuenta como un intento.':`Si saca menos de ${MINIMO}%, lo repite con preguntas nuevas hasta pasar.`¦¦'Every try has different questions. If you start the exam and leave, it counts as a try.':`If you get less than ${MINIMO}%, you retake it with new questions until you pass.`
+Es seguridad: tiene que contestar todas bien. ${q===1?'Este es su último intento.':`Tiene ${q} intentos.`}¦¦This is safety: you have to get every one right. ${q===1?'This is your last try.':`You have ${q} tries.`}
+Su mejor nota: ¦¦Your best grade: 
+Ya lo pasó. ${vence(n)?`Le toca repasarlo el ${fecha(vence(n))}.`:''}¦¦You passed it. ${vence(n)?`Your refresher is due ${fecha(vence(n))}.`:''}
+${rp?'Empezar el repaso':H.length?'Tomar otro examen':'Empezar el examen'}¦¦${rp?'Start the refresher':H.length?'Take another exam':'Start the exam'}
+Solo en esta vista previa: adelantar un año¦¦Preview only: skip ahead one year
+<h2>Se acabaron los intentos</h2><p class="alto">Este examen es de seguridad y ya usó todos sus intentos. No suba a un techo ni a una escalera todavía.</p>¦¦<h2>You're out of tries</h2><p class="alto">This is a safety exam and you've used all your tries. Don't get on a roof or a ladder yet.</p>
+<li>Llame a la oficina: ¦¦<li>Call the office: 
+<li>Repase con alguien del crew, en persona, lo que falló.</li><li>La oficina le da 3 intentos más.</li>¦¦<li>Go over what you missed with someone on the crew, in person.</li><li>The office gives you 3 more tries.</li>
+Repasar la lección¦¦Review the lesson
+Ya me dieron más intentos¦¦They gave me more tries
+Solo en esta vista previa: dar 3 intentos más¦¦Preview only: give 3 more tries
+'Revisando…'¦¦'Checking…'
+'Todavía no. Llame a la oficina.'¦¦'Not yet. Call the office.'
+Pregunta ${i+1} de ${Q.length}¦¦Question ${i+1} of ${Q.length}
+'Contestar'¦¦'Answer'
+`Módulo ${q.m}: `¦¦`Module ${q.m}: `
+'Siguiente pregunta':'Ver mi nota'¦¦'Next question':'See my grade'
+${at.pasa?x>=VERDE?'Excelente':'Pasó':tiempo?'Se acabó el tiempo':'Todavía no'}¦¦${at.pasa?x>=VERDE?'Excellent':'You passed':tiempo?'Time ran out':'Not yet'}
+${ok} de ${Q.length} bien. ¦¦${ok} of ${Q.length} right. 
+`Listo hasta el ${fecha(vence(dn))}.`:ult?'Terminó el entrenamiento.':s?'Ya puede abrir el siguiente módulo.':'Bien hecho.'¦¦`You're good until ${fecha(vence(dn))}.`:ult?'You finished the training.':s?'The next module is open now.':'Well done.'
+'Ya no le quedan intentos. Llame a la oficina.':`Necesita ${minimo(dn)}%. ${seguro(dn)?`Le ${qd===1?'queda 1 intento':`quedan ${qd} intentos`}. `:''}Repase lo de abajo. El siguiente examen trae otras preguntas.`¦¦'You have no tries left. Call the office.':`You need ${minimo(dn)}%. ${seguro(dn)?`You have ${qd===1?'1 try':`${qd} tries`} left. `:''}Review the list below. The next exam has different questions.`
+'Repase esto'¦¦'Review this'
+at.pasa?'Tomar otro examen':tr?'Qué hago ahora':'Repetir con preguntas nuevas'¦¦at.pasa?'Take another exam':tr?'What do I do now?':'Retake with new questions'
+`Ir al módulo ${num(s)}`:anual?'Volver al inicio':'Ver mi certificado'):'Volver a la lección'¦¦`Go to module ${num(s)}`:anual?'Back to home':'See my certificate'):'Back to the lesson'
+<b>Bienvenido al crew</b>Un mensaje de ${¦¦<b>Welcome to the crew</b>A message from ${
+<b>Aquí va su video de bienvenida.</b> Este cuadro solo se ve en la vista previa. En la página real no sale nada hasta que haya un video.¦¦<b>Your welcome video goes here.</b> This box only shows in the preview. The real site shows nothing until there is a video.
+<h2>Le toca su repaso de seguridad</h2>¦¦<h2>Your safety refresher is due</h2>
+'Ya pasó un año. Son dos exámenes: escaleras y arnés.':`Ya pasó un año. Es el examen de ${L[0]===2?'escaleras':'arnés'}.`¦¦'It\'s been a year. There are two exams: ladders and harness.':`It's been a year. It's the ${L[0]===2?'ladder':'harness'} exam.`
+Empezar el repaso</a>¦¦Start the refresher</a>
+<h2 class="tit">Su primera semana</h2><p>Tres encuestas cortas, para saber cómo le va en el campo.</p>¦¦<h2 class="tit">Your first week</h2><p>Three short surveys, so we know how it's going in the field.</p>
+<b>Día ${d}</b>¦¦<b>Day ${d}</b>
+'Mandada':'5 preguntas'¦¦'Sent':'5 questions'
+<h1>Gracias, ${¦¦<h1>Thank you, ${
+La oficina ya puede leer lo que contestó.¦¦The office can read your answers now.
+Dijo que algo no va bien. Antes de volver a subir, llame a la oficina: ¦¦You said something isn't right. Before you go back up, call the office: 
+>Volver al inicio</a>¦¦>Back to home</a>
+Solo en esta vista previa: contestar otra vez¦¦Preview only: answer again
+Son 5 preguntas. La oficina lee sus respuestas con su nombre, para poder ayudarle.¦¦There are 5 questions. The office reads your answers with your name on them, so they can help you.
+<button class="btn">Mandar</button></form></div>¦¦<button class="btn">Send</button></form></div>
+aria-label="Glosario">¦¦aria-label="Glossary">
+['glosario','Palabras'],['fotos','Juego de fotos']¦¦['glosario','Words'],['fotos','Photo game']
+clip:'img/metal-seam.svg',tuff:'img/metal-tuffrib.svg',zbar:'img/metal-zbar.svg'¦¦clip:'img/en/metal-seam.svg',tuff:'img/en/metal-tuffrib.svg',zbar:'img/en/metal-zbar.svg'
+GR=['Todas',¦¦GR=['All',
+let gr='Todas'¦¦let gr='All'
+gr==='Todas'¦¦gr==='All'
+<h1>Glosario</h1><p>Las palabras que va a oír en el techo. Toque la bocina para oírla en inglés.</p>¦¦<h1>Glossary</h1><p>The words you'll hear on the roof. Tap the speaker to hear one.</p>
+Buscar una palabra¦¦Search for a word
+placeholder="chimenea, drip edge, clavo…"¦¦placeholder="chimney, drip edge, nail…"
+aria-label="Grupo"¦¦aria-label="Group"
+${L.length===1?'palabra':'palabras'}`:'No está esa palabra. Avise a la oficina con el botón de abajo y la agregamos.'¦¦${L.length===1?'word':'words'}`:'That word isn\'t here. Tell the office with the button below and we\'ll add it.'
+<p class="son">Se oye: ${g[1]}</p>¦¦
+>Módulo ${num(g[5])}</a>¦¦>Module ${num(g[5])}</a>
+aria-label="Oír ${esc(g[0])} en inglés"¦¦aria-label="Hear ${esc(g[0])}"
+['que','¿Qué es qué?','Le decimos una parte y usted la toca en la foto.'],['mal','¿Qué está mal?','Toque el error o el peligro en la foto.']¦¦['que','What is what?','We name a part and you tap it in the photo.'],['mal','What\'s wrong?','Tap the mistake or the danger in the photo.']
+<h1>Juego de fotos</h1><p>Son fotos reales. Juegue las veces que quiera, no cuenta para su nota.</p>¦¦<h1>Photo game</h1><p>These are real photos. Play as many times as you want, it doesn't count toward your grade.</p>
+fotos${P.fot?.[k]!=null?`. Su mejor: ${P.fot[k]}%`:''}¦¦photos${P.fot?.[k]!=null?`. Your best: ${P.fot[k]}%`:''}
+Escoger otro juego¦¦Pick another game
+'Toque '+q:q¦¦'Tap '+q:q
+im.alt='Foto de un trabajo de techo'¦¦im.alt='Photo of a roofing job'
+'No sé, enséñeme'¦¦'I don\'t know, show me'
+['No entiendo algo',¦¦['I don\'t understand something',
+['Algo está mal escrito o equivocado',¦¦['Something is wrong or misspelled',
+['Algo no funciona',¦¦['Something doesn\'t work',
+['Tengo una idea',¦¦['I have an idea',
+<h2>Avisar a la oficina</h2><p>Le mandamos también en qué página está.</p>¦¦<h2>Tell the office</h2><p>We also send which page you're on.</p>
+<b>Cuéntenos</b>¦¦<b>Tell us</b>
+<button class="btn">Mandar</button><button type="button" class="btn sec" id="rno">Cancelar</button>¦¦<button class="btn">Send</button><button type="button" class="btn sec" id="rno">Cancel</button>
+<h2>Gracias</h2><p>${API?'La oficina lo va a leer.':'En la página real le llega a la oficina.'} Si es urgente o es de seguridad, llame: ¦¦<h2>Thank you</h2><p>${API?'The office will read it.':'On the real site it goes to the office.'} If it's urgent or about safety, call: 
+<button class="btn">Cerrar</button>`¦¦<button class="btn">Close</button>`
+{h:'Cómo funciona',ul:["Es un día en la oficina, cada persona en su teléfono o computadora. No hace falta un entrenador.","Una parte se marca completa solo cuando se hizo todo. El examen se abre al terminar lo demás.","Escaleras y arnés piden 100%, con 3 intentos. Después se bloquea hasta que la oficina dé más.","Si alguien necesita ayuda, llama a la oficina."]}¦¦{h:'How it works',ul:["It's one day at the office, each person on their phone or computer. No trainer needed.","A part is marked complete only when everything in it is done. The exam opens after the rest is finished.","Ladders and harness need 100%, with 3 tries. After that it locks until the office gives more.","If someone needs help, they call the office."]}
+{h:'Al día siguiente, antes de que suba',p:["Aquí aprende las reglas, pero no ha tocado una escalera ni un arnés. OSHA pide que alguien que conozca el tema le enseñe las dos cosas en persona antes de usarlas."],ol:["En el piso: revise la escalera con él y que él la ponga 4 a 1 y la amarre.","Que suba y baje con 3 puntos de contacto mientras usted mira.","Que se ponga el arnés solo. Revise costuras, piernas, pecho y el anillo de la espalda.","Que se conecte al ancla y jale la línea para probar.","Anote en la hoja quién le enseñó y la fecha. Esa persona firma el certificado impreso."],alto:"Hasta que alguien haga esto con él, trabaja en el piso: proteger, limpiar y acercar material."}¦¦{h:'The next day, before they go up',p:["They learn the rules here, but they haven't touched a ladder or a harness. OSHA requires someone who knows the subject to teach both in person before they use them."],ol:["On the ground: check the ladder with them, and have them set it 4 to 1 and tie it off.","Have them go up and down with 3 points of contact while you watch.","Have them put on the harness alone. Check stitching, legs, chest and the back ring.","Have them connect to the anchor and pull on the line to test it.","Write in the sheet who taught them and the date. That person signs the printed certificate."],alto:"Until someone does this with them, they work on the ground: protecting, cleaning and bringing material."}
+GUIA.filter(b=>/Quién puede|metal que compramos/.test(b.h))¦¦GUIA
+<h1>Guía de la oficina</h1><p>Esto solo lo ve usted.</p>¦¦<h1>Office guide</h1><p>Only you can see this.</p>
+Use the “Avisar a la oficina” button¦¦Use the “Tell the office” button
+<span>Idioma</span><div role="group" aria-label="Idioma">¦¦<span>Language</span><div role="group" aria-label="Language">

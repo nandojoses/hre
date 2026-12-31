@@ -3,28 +3,26 @@
 <head>
 <meta charset="utf-8">
 <title>Roofing Basics 101 · Highest Roofing Academy</title>
-<meta name="claude:search" content="Entrenamiento en español para el crew de Highest Roofing & Exteriors, organizado por módulos como Canvas: lecciones con fotos y dibujos, práctica, casos, taller y exámenes con nota. Cada módulo aprobado pone una fila en el techo de una casa. Roofing crew training, LMS, course modules, grades.">
+<meta name="claude:search" content="Highest Roofing & Exteriors crew training in Spanish and English: lessons with real photos, practice, cases and graded exams. Entrenamiento en español e inglés para el crew.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap">
-<link rel="stylesheet" href="estilo.css?v=20">
+<link rel="stylesheet" href="estilo.css?v=22">
 <link rel="icon" type="image/png" href="img/favicon.png">
 <link rel="apple-touch-icon" href="img/favicon.png">
 </head>
 <body>
 <header class="arriba"><a href="#" class="marca"><img src="img/logomark-dark.png" alt="Highest Roofing & Exteriors, inicio" width="56" height="56"></a><nav id="menu" aria-label="Principal"></nav><span id="estado" role="status"></span><button id="salir" hidden>Salir</button></header>
-<main id="app" tabindex="-1"><p class="ancho">Cargando el entrenamiento…</p></main>
+<main id="app" tabindex="-1"><p class="ancho">Cargando… / Loading…</p></main>
 <footer id="avisa" hidden><span>¿No entiende algo, o algo está mal?</span><button class="btn sec">Avisar a la oficina</button></footer>
 <dialog id="rep"></dialog>
 <dialog id="foto"><img alt=""><p></p><button class="btn">Cerrar</button></dialog>
-<script src="config.js?v=20"></script>
-<script src="videos.js?v=20"></script>
-<script src="dias.js?v=20"></script>
-<script src="banco.js?v=20"></script>
-<script src="semana.js?v=20"></script>
-<script src="glosario.js?v=20"></script>
-<script src="ilus.js?v=20"></script>
-<script src="cert.js?v=20"></script>
-<script src="app.js?v=20"></script>
+<script src="config.js?v=22"></script>
+<script>
+/* Español en la raíz, inglés en la carpeta en/. La oficina escoge el idioma de cada persona en la hoja */
+var IDIOMA='es';try{if(JSON.parse(localStorage.getItem('hre-idioma'))==='en')IDIOMA='en'}catch(e){}
+document.documentElement.lang=IDIOMA==='en'?'en':'es-US';
+['videos','dias','banco','semana','glosario','ilus','cert','app'].forEach(function(f){var s=document.createElement('script');s.async=false;s.src=(IDIOMA==='en'?'en/':'')+f+'.js?v=22';document.body.appendChild(s)});
+</script>
 </body>
 </html>

@@ -1,0 +1,11 @@
+T('Número',110¦¦T('Number',110
+T('CERTIFICADO',X,262,800,124,NEGRO,'left',-2);T('de finalización',X,346,600,62,ORO);T('Certificate of Completion',X,400,500,32,GRIS);¦¦T('CERTIFICATE',X,276,800,130,NEGRO,'left',-2);T('of Completion',X,366,600,62,ORO);
+'Se otorga a'¦¦'This certifies that'
+`Aprobó todos los exámenes de ${ESCUELA.curso}`¦¦`Passed every exam in ${ESCUELA.curso}`
+`${d.modulos} módulos para el crew de ${d.crew}.`¦¦`${d.modulos} modules for the ${d.crew} crew.`
+'Escaleras y protección contra caídas, aprobadas con 100%.'¦¦'Ladders and fall protection, passed with 100%.'
+['Fecha',d.fecha,X,760],['Promedio',¦¦['Date',d.fecha,X,760],['Average',
+'Le enseñó en persona la escalera y el arnés'¦¦'Taught the ladder and harness in person'
+'Nombre y firma'¦¦'Name and signature'
+T('Fecha',X+830¦¦T('Date',X+830
+'MUESTRA',0,110¦¦'SAMPLE',0,110

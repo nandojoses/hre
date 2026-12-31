@@ -9,6 +9,11 @@ const mmss=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+String(s%
 const ls={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 const SEG=75, POR_EXAMEN=10, FINAL=20, MINIMO=80, VERDE=90;      // examen: segundos por pregunta, preguntas y notas
 
+/* Idioma: lo escoge la oficina en la hoja (columna Language). La versión en inglés vive en la carpeta en/ y la hace herramientas/ingles.js */
+document.addEventListener('click',e=>{const b=e.target.closest?.('[data-l]');if(b){ls.set('hre-idioma',b.dataset.l);location.reload()}});
+$('#salir').textContent='Salir';$('#avisa span').textContent='¿No entiende algo, o algo está mal?';$('#avisa button').textContent='Avisar a la oficina';$('#foto .btn').textContent='Cerrar';
+const crewN=c=>({Ambos:'Ambos'})[c]||c;
+
 /* ---------- persona y guardado ---------- */
 let P=null;                       // {c,nombre,puesto,maestro,dias,firmas,pend}
 const clave=c=>'hre-crew-'+c;
@@ -16,7 +21,7 @@ const diaDe=n=>(P.dias[n]??={sec:0,q:[],campo:[]});
 function estado(t){$('#estado').textContent=t}
 async function llamar(o){
  const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),40000);
- try{const r=await fetch(API,{method:'POST',body:JSON.stringify(o),signal:ctl.signal});if(!r.ok)throw Error('red');return await r.json()}finally{clearTimeout(tm)}
+ try{const r=await fetch(API,{method:'POST',body:JSON.stringify({l:IDIOMA,...o}),signal:ctl.signal});if(!r.ok)throw Error('red');return await r.json()}finally{clearTimeout(tm)}
 }
 function juntar(a,b){             // une lo del aparato con lo de la oficina sin perder nada. Las mismas reglas que join_ en google/Codigo.gs
  if(!a)return b;if(!b)return a;
@@ -65,7 +70,9 @@ async function entrar(c){
  const dias={};for(const n of new Set([...Object.keys(loc?.dias||{}),...Object.keys(r.dias||{})])){const x=juntar(loc?.dias?.[n],r.dias?.[n]);if(x)dias[n]=x}
  P={c,nombre:r.nombre,puesto:r.puesto,crew:r.crew,maestro:!!r.maestro,dias,firmas:r.firmas||{},pend:loc?.pend||{},act:loc?.act||[],ua:loc?.ua||0,enc:loc?.enc,fot:loc?.fot,certp:loc?.certp,certd:loc?.certd};recibe(P,r);
  if(!P.maestro&&todo()&&!P.certd)P.certp=1;
- ls.set('hre-crew-yo',c);ls.set(clave(c),P);estado('Guardado ✓');reintentar();
+ ls.set('hre-crew-yo',c);
+ if(r.lang&&r.lang!==IDIOMA&&!P.maestro){ls.set('hre-idioma',r.lang);if(ls.get('hre-idioma')===r.lang){anota('Signed in. Site changed to '+(r.lang==='en'?'English':'Spanish'));ls.set(clave(c),P);location.reload();return new Promise(()=>{})}}
+ ls.set(clave(c),P);estado('Guardado ✓');reintentar();
 }
 
 const ver3=()=>!API||!!P?.maestro;
@@ -116,10 +123,12 @@ const NAV=[['','Inicio','M3 11l9-8 9 8v10h-6v-6H9v6H3z'],['modulos','Módulos','
 function menu(){
  const N=[['cuenta','Cuenta',''],...NAV,...(P&&ver3()?[['guia','Guía','M4 4h7a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4zM20 4h-5a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h5z']]:[]),...(!API?[['oficina','Oficina','M3 4h18v16H3zM3 9h18M9 9v11']]:[])],h=location.hash.slice(1),a=h.startsWith('m-')?'modulos':h==='fotos'?'glosario':h.startsWith('semana-')?'':h;
  $('#menu').innerHTML=P?N.map(([k,t,d])=>`<a href="#${k}"${k===a?' aria-current="page"':''}>${d?`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`:`<i class="avatar">${esc(sigla())}</i>`}<span>${t}</span></a>`).join(''):'';
+ const I=$('#idi')||$('.arriba').appendChild(Object.assign(el('div'),{id:'idi'}));I.hidden=!P||!ver3();   // el idioma, abajo en la barra: solo oficina y vista previa
+ if(!I.hidden)I.innerHTML=`<span>Idioma</span><div role="group" aria-label="Idioma">${[['es','ES','Español'],['en','EN','English']].map(([l,t,n])=>`<button data-l="${l}" lang="${l}" aria-label="${n}" title="${n}" aria-pressed="${l===IDIOMA}">${t}</button>`).join('')}</div>`;
  document.body.classList.toggle('fuera',!P);$('#avisa').hidden=!P;
 }
-const escoge=()=>ver3()?`<div class="ver" role="group" aria-label="Crew"><span>Vista previa del crew:</span>${CREWS.map(c=>`<button data-c="${c}" aria-pressed="${c===crew()}">${c}</button>`).join('')}</div>`:'';
-const conEscoge=f=>app.querySelectorAll('.ver button').forEach(b=>b.onclick=()=>{ls.set('hre-crew-ver',b.dataset.c);f()});
+const escoge=()=>ver3()?`<div class="ver" role="group" aria-label="Crew"><span>Vista previa del crew:</span>${CREWS.map(c=>`<button data-c="${c}" aria-pressed="${c===crew()}">${crewN(c)}</button>`).join('')}</div><div class="ver enfono" role="group" aria-label="Idioma"><span>Idioma:</span>${[['es','Español'],['en','English']].map(([l,t])=>`<button data-l="${l}" lang="${l}" aria-pressed="${l===IDIOMA}">${t}</button>`).join('')}</div>`:'';
+const conEscoge=f=>app.querySelectorAll('.ver [data-c]').forEach(b=>b.onclick=()=>{ls.set('hre-crew-ver',b.dataset.c);f()});
 
 /* ---------- inicio ---------- */
 /* Arriba de Inicio: foto real del crew (guía de marca: fotos auténticas, nada de dibujos ni de catálogo) y una barra por módulo */
@@ -144,10 +153,10 @@ function lateral(){
 function cuenta(){
  const M=orden(),min=Math.round(Object.values(P.dias).reduce((a,d)=>a+(d.sec||0),0)/60),ini=Object.values(P.dias).map(d=>d.op).filter(Boolean),A=AJ(),
   op=(k,t,d,L)=>`<div class="aju"><div><h3>${t}</h3><p>${d}</p></div><div class="ver" role="group" aria-label="${t}">${L.map(([v,x])=>`<button data-k="${k}" data-v="${v}" aria-pressed="${A[k]===v}">${x}</button>`).join('')}</div></div>`;
- app.innerHTML=`<div class="ancho"><div class="tope perfil"><i class="avatar grande">${esc(sigla())}</i><div><h1>${esc(P.nombre)}</h1><p>${P.puesto?esc(P.puesto)+'. ':''}Crew: ${crew()}</p></div></div>
+ app.innerHTML=`<div class="ancho"><div class="tope perfil"><i class="avatar grande">${esc(sigla())}</i><div><h1>${esc(P.nombre)}</h1><p>${P.puesto?esc(P.puesto)+'. ':''}Crew: ${crewN(crew())}</p></div></div>
  <div class="res3"><div><b>${M.filter(paso).length} de ${M.length}</b><span>Módulos aprobados</span></div><div><b>${min<60?min+' min':Math.floor(min/60)+' h '+min%60+' min'}</b><span>Tiempo en las lecciones</span></div><div><b>${ini.length?new Date(Math.min(...ini)).toLocaleDateString('es-US',{day:'numeric',month:'short'}):'–'}</b><span>Empezó</span></div></div>
  <h2 class="tit">Ajustes</h2>${op('letra','Tamaño de letra','Para leer más fácil en el teléfono.',[[1,'Normal'],[1.12,'Grande'],[1.25,'Más grande']])}${op('voz','Velocidad de la voz','Para cuando toca “Escuchar” en una lección.',[[.75,'Lenta'],[.95,'Normal'],[1.15,'Rápida']])}${voz.ok?'<p><button class="btn sec" id="oir">Probar la voz</button></p>':''}
- <h2 class="tit">Su información</h2><dl class="datos"><div><dt>Nombre</dt><dd>${esc(P.nombre)}</dd></div><div><dt>Puesto</dt><dd>${esc(P.puesto||'Sin puesto')}</dd></div><div><dt>Crew</dt><dd>${crew()}</dd></div><div><dt>Certificado</dt><dd>${todo()?'<a href="#certificado">Ver y bajar</a>':ver3()?'<a href="#certificado">Ver una muestra</a>':'Sale al aprobar todos los módulos'}</dd></div>${orden().filter(vence).map(n=>`<div><dt>${n===2?'Repaso de escaleras':'Repaso de arnés'}</dt><dd>${repaso(n)?`<a href="#m-${n}/exa">Le toca ahora</a>`:fecha(vence(n))}</dd></div>`).join('')}<div><dt>Oficina</dt><dd><a href="tel:+15405609727">${TELEFONO}</a></dd></div></dl><p class="cont">Si algo está mal, llame a la oficina para que lo cambie.</p>
+ <h2 class="tit">Su información</h2><dl class="datos"><div><dt>Nombre</dt><dd>${esc(P.nombre)}</dd></div><div><dt>Puesto</dt><dd>${esc(P.puesto||'Sin puesto')}</dd></div><div><dt>Crew</dt><dd>${crewN(crew())}</dd></div><div><dt>Idioma</dt><dd>Español</dd></div><div><dt>Certificado</dt><dd>${todo()?'<a href="#certificado">Ver y bajar</a>':ver3()?'<a href="#certificado">Ver una muestra</a>':'Sale al aprobar todos los módulos'}</dd></div>${orden().filter(vence).map(n=>`<div><dt>${n===2?'Repaso de escaleras':'Repaso de arnés'}</dt><dd>${repaso(n)?`<a href="#m-${n}/exa">Le toca ahora</a>`:fecha(vence(n))}</dd></div>`).join('')}<div><dt>Oficina</dt><dd><a href="tel:+15405609727">${TELEFONO}</a></dd></div></dl><p class="cont">Si algo está mal, llame a la oficina para que lo cambie.</p>
  <p class="sal">${API?'<button class="btn sec" id="sal2">Salir de esta cuenta</button>':'<button class="btn sec" id="cero">Solo en esta vista previa: borrar mi progreso</button>'}</p></div>`;
  app.querySelectorAll('.aju button').forEach(b=>b.onclick=()=>{ls.set('hre-ajustes',{...A,[b.dataset.k]:+b.dataset.v});anota('Changed setting',b.dataset.k==='letra'?'Text size':'Voice speed');poner();cuenta()});
  const o=$('#oir');if(o)o.onclick=()=>{speechSynthesis.cancel();voz.leer(['Así se va a oír la lección. Primero la seguridad, después el techo.'],o)};
@@ -175,7 +184,7 @@ async function verCert(){
   if(!ok&&!P.maestro){t.textContent='Primero apruebe todos los módulos.';return}b.disabled=true;t.textContent='Mandando…';try{const r=await llamar({a:'cert',c:P.c,num:d.numero,correo:$('#cor').value.trim(),pdf:await b64(pdf)});t.textContent=r.ok?'Listo. Revise su correo, también en “spam”.':r.error}catch(x){t.textContent='No hay conexión. Intente otra vez.'}b.disabled=false};
 }
 function entrada(){
- app.innerHTML=`<section class="cielo"><div class="ancho"><div class="hola"><h1>${ESCUELA.curso}</h1><p>${ESCUELA.nombre}. Lecciones cortas, fotos de nuestros trabajos y exámenes antes de salir al campo.</p><form class="entrar"><label for="cod">Escriba el código que le dio la oficina</label><input id="cod" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="12" required><button class="btn">Entrar</button><p class="err" role="alert"></p></form></div></div>${portadaF('trabajo')}</section>`;
+ app.innerHTML=`<section class="cielo"><div class="ancho"><div class="hola"><h1>${ESCUELA.curso}</h1><p>${ESCUELA.nombre}. Lecciones cortas, fotos de nuestros trabajos y exámenes antes de salir al campo.</p><form class="entrar"><label for="cod">Escriba el código que le dio la oficina</label><input id="cod" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="12" required><button class="btn">Entrar</button><p class="err" role="alert"></p></form><button class="otroi" data-l="en" lang="en">English</button></div></div>${portadaF('trabajo')}</section>`;
  $('.entrar').addEventListener('submit',async e=>{e.preventDefault();const b=$('.entrar .btn'),er=$('.entrar .err');b.disabled=true;b.textContent='Entrando…';er.textContent='';
   try{await entrar($('#cod').value);anota('Signed in');ruta()}catch(x){er.textContent=x.message;b.disabled=false;b.textContent='Entrar'}});
 }
@@ -220,12 +229,12 @@ const fig=([f,t],c='')=>`<figure class="${c}"><button data-f="${f}" data-t="${es
 const entera=f=>/partes|capas|abc|letrero|boot|svg|paneles|chimenea/.test(f)?'entera':'';
 const cabeza=t=>{const m=t.match(/^([^:.(]{2,34}):\s*(.+)$/);return m?`<b>${m[1]}</b> ${m[2].charAt(0).toUpperCase()+m[2].slice(1)}`:t};
 function bloque(b){
- const dib=ILUS[b.h],med=(dib?`<figure class="dib">${dib}</figure>`:'')+(b.img?fig(b.img,entera(b.img[0])):'')+(b.imgs?`<div class="gal g${b.imgs.length}">${b.imgs.map(i=>fig(i,entera(i[0]))).join('')}</div>`:'');
+ const dib=ILUS[b.k||b.h],med=(dib?`<figure class="dib">${dib}</figure>`:'')+(b.img?fig(b.img,entera(b.img[0])):'')+(b.imgs?`<div class="gal g${b.imgs.length}">${b.imgs.map(i=>fig(i,entera(i[0]))).join('')}</div>`:'');
  let t='';
  if(b.nums)t+=`<div class="nums">${b.nums.map(n=>`<div><b>${n[0]}</b><span>${n[1]}</span></div>`).join('')}</div>`;
  if(b.p)t+=b.p.map((x,i)=>`<p${i||!b.p[1]&&(b.ul||b.ol||b.tabla)?'':' class="ent"'}>${x}</p>`).join('');
  if(b.ol)t+=`<ol class="camino">${b.ol.map(x=>`<li>${x}</li>`).join('')}</ol>`;
- if(b.ul)t+=`<ul class="puntos">${b.ul.map(x=>`<li>${icono(x)}<span>${cabeza(x)}</span></li>`).join('')}</ul>`;
+ if(b.ul)t+=`<ul class="puntos">${b.ul.map((x,i)=>`<li>${icono(b.ic?b.ic[i]:x)}<span>${cabeza(x)}</span></li>`).join('')}</ul>`;
  if(b.tabla)t+=`<dl class="fichas">${b.tabla.map(x=>`<div><dt>${x[0]}</dt><dd>${x[1]}</dd></div>`).join('')}</dl>`;
  if(b.si)t+=`<div class="sino"><div class="s"><h3>Así sí</h3><ul>${b.si.map(x=>`<li>${x}</li>`).join('')}</ul></div><div class="n"><h3>Así no</h3><ul>${b.no.map(x=>`<li>${x}</li>`).join('')}</ul></div></div>`;
  if(b.alto)t+=`<p class="alto">${b.alto}</p>`;
@@ -389,7 +398,7 @@ function examen(h){
   const q=Q[i],o=mezcla(q.a.map((_,k)=>k));vd.vio[q.id]=Date.now();tq=Date.now();
   h.innerHTML=`<div class="cont"><span>Pregunta ${i+1} de ${Q.length}</span><span class="reloj">${mmss(lim-(Date.now()-t0)/1000)}</span></div><div class="avex"><i style="width:${100*i/Q.length}%"></i></div><h2 class="preg" tabindex="-1">${q.q}</h2>`;
   const z=el('div','ops');let s=null;const bs=o.map(k=>{const b=el('button','op',q.a[k]);b.onclick=()=>{s=k;bs.forEach(x=>x.classList.toggle('sel',x===b));c.disabled=false};z.append(b);return b}),c=el('button','btn','Contestar');c.disabled=true;h.append(z,c);
-  c.onclick=()=>{const b=s===q.c,pr=(P.pre??={})[q.id]??={q:q.q,n:dn===10?+q.id.split('.')[0]:dn,v:0,m:0,c:{}};pr.v++;if(!b){pr.m++;pr.c[q.a[s]]=(pr.c[q.a[s]]||0)+1}if(b)ok++;else at.fallo.push((q.m?`Módulo ${q.m}: `:'')+q.q);anota('Exam answer',`${b?'Right':'Wrong'} (${Math.round((Date.now()-tq)/1000)} s): ${q.q}${b?'':' | Chose: '+q.a[s]}`,dn,{id:q.id,m:pr.n,qt:q.q,b:b?1:0,s:b?'':q.a[s]});bs.forEach((x,k)=>{x.disabled=true;x.classList.remove('sel');if(o[k]===q.c)x.classList.add('ok');else if(o[k]===s)x.classList.add('no')});c.remove();aviso(h,b,q.w);const n=el('button','btn',i+1<Q.length?'Siguiente pregunta':'Ver mi nota');n.onclick=()=>{i++;i<Q.length?ver():fin()};h.append(n);n.scrollIntoView({block:'nearest'})};
+  c.onclick=()=>{const b=s===q.c,pr=(P.pre??={})[q.id]??={q:q.q,n:dn===10?+q.id.split('.')[0]:dn,v:0,m:0,c:{}};pr.v++;if(!b){pr.m++;pr.c[q.a[s]]=(pr.c[q.a[s]]||0)+1}if(b)ok++;else at.fallo.push((q.m?`Módulo ${q.m}: `:'')+q.q);anota('Exam answer',`${b?'Right':'Wrong'} (${Math.round((Date.now()-tq)/1000)} s): ${q.q}${b?'':' | Chose: '+q.a[s]}`,dn,{id:q.id+(IDIOMA==='en'?'-en':''),m:pr.n,qt:q.q,b:b?1:0,s:b?'':q.a[s]});bs.forEach((x,k)=>{x.disabled=true;x.classList.remove('sel');if(o[k]===q.c)x.classList.add('ok');else if(o[k]===s)x.classList.add('no')});c.remove();aviso(h,b,q.w);const n=el('button','btn',i+1<Q.length?'Siguiente pregunta':'Ver mi nota');n.onclick=()=>{i++;i<Q.length?ver():fin()};h.append(n);n.scrollIntoView({block:'nearest'})};
   subir();
  }
  function fin(tiempo){

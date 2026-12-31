@@ -1,0 +1,35 @@
+'3 pies',{a:'end',s:26}¦¦'3 feet',{a:'end',s:26}
+'1 pie por cada 4 de largo'¦¦'1 foot out for every 4 of length'
+'Escalera contra una casa: por cada 4 pies de largo, 1 pie de separación, y 3 pies arriba de la orilla'¦¦'Ladder against a house: for every 4 feet of length, 1 foot out, and 3 feet above the edge'
+'10 pies mínimo'¦¦'10 feet minimum'
+'El cable que llega del poste a la casa: 10 pies de distancia mínimo'¦¦'The line from the pole to the house: stay at least 10 feet away'
+'Escalón',{a:'end',s:26}¦¦'Broken',{a:'end',s:26}
+'quebrado',{a:'end',s:26}¦¦'rung',{a:'end',s:26}
+'Lado',{s:26}¦¦'Bent',{s:26}
+'doblado',{s:26}¦¦'rail',{s:26}
+'Patas de goma'¦¦'Rubber feet'
+'en buen estado'¦¦'in good shape'
+'NO USAR',{a:'middle',f:'#fff',s:29}¦¦'DO NOT USE',{a:'middle',f:'#fff',s:25}
+'Qué revisar en una escalera: escalones, lados y patas'¦¦'What to check on a ladder: rungs, rails and feet'
+'6 pies',{a:'end',s:36}¦¦'6 feet',{a:'end',s:36}
+'o más'¦¦'or more'
+'Ancla'¦¦'Anchor'
+'Trabajador en el techo conectado a un ancla. Desde 6 pies de altura se usa arnés'¦¦'Worker on the roof connected to an anchor. Wear a harness from 6 feet up'
+'La pieza de arriba'¦¦'The upper piece'
+'tapa a la de abajo'¦¦'covers the lower one'
+'Madera seca'¦¦'Dry wood'
+'Capas montadas una sobre otra: el agua baja sin tocar la madera'¦¦'Layers lapped over each other: water runs down without touching the wood'
+'Aquí no se clava'¦¦'No nails here'
+'6 pulgadas a cada lado'¦¦'6 inches on each side'
+'Valley visto desde arriba: ningún clavo a menos de 6 pulgadas del centro'¦¦'Valley from above: no nails within 6 inches of the center'
+'Una pieza por cada fila'¦¦'One piece for each row'
+'La de arriba monta sobre la de abajo'¦¦'The upper one laps over the lower one'
+'Piezas de step flashing en escalera contra una pared'¦¦'Step flashing pieces going up along a wall'
+'Entra aquí'¦¦'Gets in here'
+'Se ve aquí'¦¦'Shows here'
+'Ático'¦¦'Attic'
+'El agua entra junto a un tubo, camina por la madera y cae más abajo'¦¦'Water gets in next to a pipe, runs along the wood and drops lower down'
+'Piso plano'¦¦'Level ground'
+'Caja'¦¦'Box'
+'Tierra blanda'¦¦'Soft dirt'
+'Bien en piso plano. Mal sobre una caja o tierra blanda'¦¦'Right on level ground. Wrong on a box or soft dirt'
