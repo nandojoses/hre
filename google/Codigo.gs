@@ -1,221 +1,328 @@
-/** Entrenamiento del crew: guarda el progreso en esta hoja y avisa por correo.
- *  Instalación: ver INSTALAR.md. Función que se corre una vez: configurar
- *  Solo puede usar esta hoja, ninguna otra:
+/** Highest Roofing Academy: crew training tracker.
+ *  Saves everything the training site sends into this sheet and emails the office.
+ *  Setup: see INSTALAR.md. Run "setUp" once after pasting a new version.
+ *  It can only touch this one spreadsheet:
  *  @OnlyCurrentDoc */
-/* Números que manda la página: 1 a 10 = lecciones, 11 a 13 = especialidad del puesto, 14 y 15 = metal, 21 a 25 = horas de lunes a viernes, 26 y 27 = horas del plan de 2 días, 28 = horas del plan de 1 día */
-const SEMANA_ = ['Lunes','Martes','Miércoles','Jueves','Viernes'], CREWS_ = ['Metal','Shingle','Ambos'], PLANES_ = ['1 día','2 días','40 horas'];
-const HOJAS = {
-  t: ['Trabajadores', ['Código','Nombre','Puesto','Crew','Plan','Activo','Empezó','Última actividad','Lecciones aprobadas'].concat(diez_('Lección '), ['Especialidad'], SEMANA_.map(d => d + ' (horas)'), ['Total de 40 horas', 'Metal 1', 'Metal 2', 'Día 1 (horas)', 'Día 2 (horas)', 'Plan de 1 día (horas)'])],
-  f: ['Firmas', ['Código','Nombre'].concat(diez_('Firma lección '), ['Firma especialidad', 'Firma metal', 'Llega a tiempo y listo','Sigue seguridad solo','Carga y trabaja en techo','Cuida la casa','Sigue instrucciones','Notas','Quién enseñó arnés y escalera','Fecha en que se enseñó'])],
-  a: ['Actividad', ['Fecha','Nombre','Lección o día','Qué pasó','Detalle']],
-  r: ['Respuestas', ['Código','Fecha','Nombre','Lección','Respuesta','Buena señal','Señal de alerta','Calificación (1 a 5)','Notas']],
-  d: ['Datos', ['Código','Número','JSON']],
-  j: ['Ajustes', ['Ajuste','Valor']]
-};
-/* Qué escuchar en cada respuesta abierta: [buena señal, señal de alerta] */
-const GUIA_ = {
- "1": [
-  "Escuchó, preguntó si tenía duda, lo hizo de la manera nueva y revisó que quedara bien.",
-  "Siguió haciéndolo a su modo o discutió."
- ],
- "2": [
-  "Habló con respeto o le avisó al encargado, y cuenta qué cambió después.",
-  "Se quedó callado para evitar problemas, o no recuerda ningún ejemplo."
- ],
- "3": [
-  "Lo trata como emergencia: avisa al líder, llama al 911, lo baja a la sombra con cuidado, lo enfría con agua o hielo y no lo deja solo.",
-  "Le da agua y que siga trabajando, o espera a ver si se le pasa."
- ],
- "4": [
-  "Usa el elevador de material, o carga según la regla del crew. Está amarrado en el techo y reparte los bundles cerca del ridge para que no resbalen ni pesen en un solo punto.",
-  "Los amontona en un lugar o los deja donde se pueden resbalar."
- ],
- "6": [
-  "Lonas en plantas y aire acondicionado, plywood debajo del trailer, escaleras lejos de cables, muebles movidos con permiso y aviso al cliente para cubrir el ático.",
-  "Solo habla de poner el trailer en la entrada."
- ],
- "13": [
-  "Dice qué contó el cliente, dónde estaba la falla, qué cambió, cómo lo probó y que tomó fotos.",
-  "Solo dice que arregló la gotera, o no explica cómo lo comprobó."
- ],
- "10": [
-  "Imán por patio, entrada y pasillos; limpia plantas y gutters; vacía las lonas en el trailer; puertas, carros y pasillos quedan libres. También que el techo quede cubierto.",
-  "Un vistazo rápido, o deja clavos y basura para mañana."
- ]
-};
-const PUESTOS_ = ['Ayudante / Laborer','Instalador','Técnico de servicio y reparación','Maestro (vista previa)'];
-function diez_(t) { const r = []; for (let i = 1; i <= 10; i++) r.push(t + i); return r; }
-function hoja_(k) { return SpreadsheetApp.getActiveSpreadsheet().getSheetByName(HOJAS[k][0]); }
 
+const SITE = 'https://nandojoses.github.io/hre/', SCHOOL = 'Highest Roofing Academy', COURSE = 'Roofing Basics 101', PHONE = '(540) 560-9727';
+/* Module numbers sent by the site, in the order they show here */
+const MOD = [[1, 'Welcome'], [2, 'Ladders & power lines'], [3, 'Harness & falls'], [4, 'Tools & nail gun'], [5, 'Roof parts'], [6, 'Tear-off'], [7, 'Dry-in'], [8, 'Shingles'], [9, 'Flashing & repairs'], [14, 'Standing seam'], [15, 'TUFF-RIB'], [10, 'Final exam']];
+const CREWS = { Metal: [1, 2, 3, 4, 5, 6, 7, 14, 15, 10], Shingle: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], Both: [1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 10] };
+const JOBS = { 'Helper': 'Ayudante / Laborer', 'Installer': 'Instalador', 'Service tech': 'Técnico de servicio y reparación', 'Teacher (preview)': 'Maestro (vista previa)' }, TEACHER = 'Teacher (preview)';
+const SAFETY = [2, 3], TRIES = 3, PASS = 80, YEAR = 365 * 864e5;
+
+const W1 = ['Name', 'Crew', 'Status', 'Passed', 'Average'], W2 = ['Give 3 more tries', 'Ladder & harness taught in person by', 'Date taught', 'First day in the field', 'Ladder refresher due', 'Harness refresher due', 'Time in lessons (min)', 'Started', 'Last seen', 'Certificate', 'Job', 'Active', 'Code', 'Text to send them', 'Notes'];
+const TABS = {
+  home: ['Dashboard', []],
+  w: ['Workers', W1.concat(MOD.map(m => m[1]), W2)],
+  rep: ['Reports', ['When', 'Name', 'Type', 'What they said', 'Where they were', 'Done', 'Your notes']],
+  sur: ['First-Week Survey', ['When', 'Name', 'Day', 'Question', 'Answer', 'Needs a call']],
+  mis: ['Missed Questions', ['Module', 'Question', 'Times asked', 'Missed', '% missed', 'Wrong answer picked most', 'ID', 'Counts']],
+  ans: ['Written Answers', ['When', 'Name', 'Module', 'Question', 'Their answer', 'Good sign', 'Red flag', 'Your score (1 to 5)', 'Notes', 'Code']],
+  log: ['Activity Log', ['When', 'Name', 'Module', 'What they did', 'Detail']],
+  set: ['Settings', ['Setting', 'Value', 'What it does']],
+  db: ['Data', ['Code', 'Module', 'JSON']]
+};
+const QUESTIONS = {   // the open questions: [question, good sign, red flag]
+  1: ['A time a boss, teacher or coach asked you to do something differently. What did you do?', 'Listened, asked if unsure, did it the new way and checked it came out right.', 'Kept doing it their way, or argued.'],
+  2: ['A time you saw someone doing something dangerous. What did you do?', 'Spoke up with respect or told the person in charge, and says what changed.', 'Stayed quiet to avoid trouble, or cannot think of an example.'],
+  3: ['Hot afternoon. A coworker on the roof acts confused and makes no sense. What do you do, step by step?', 'Treats it as an emergency: tells the lead, calls 911, gets him to shade carefully, cools him with water or ice, does not leave him alone.', 'Gives him water and keeps working, or waits to see if it passes.'],
+  4: ['Bundles were left on the driveway and there is no crane. How do you get them up and where do they go?', 'Uses the lift or carries by the crew rule. Tied off on the roof, spreads bundles near the ridge so they do not slide or sit in one spot.', 'Piles them in one place or leaves them where they can slide.'],
+  6: ['How do you get a house ready before the tear-off?', 'Tarps on plants and AC, plywood under the trailer, ladders away from power lines, furniture moved with permission, tells the customer to cover the attic.', 'Only talks about parking the trailer in the driveway.'],
+  10: ['Tear-off day is done and the crew wants to leave. What has to happen first?', 'Magnet over yard, driveway and walks; cleans plants and gutters; empties tarps into the trailer; doors, cars and walks clear. Roof is covered.', 'A quick look, or leaves nails and trash for tomorrow.']
+};
+const SURVEY = { how: 'How is it going', taught: 'Was taught ladder and harness in person', safe: 'Felt safe working', learned: 'What they did and learned', unclear: 'What was not clear', explain: 'Someone explains the work', words: 'Word or tool they did not know', missing: 'What the training was missing', next: 'Wants to learn next', hard: 'Hardest part', change: 'What they would change' };
+const C = { dark: '#1d1c1a', gold: '#c8904b', cream: '#fbf0df', soft: '#f4f3f0', green: '#2f9358', yellow: '#ffdf7a', red: '#c23b23', line: '#dedad3', mute: '#5b5750' };
+
+/* ---------- small helpers ---------- */
+function book_() { return SpreadsheetApp.getActiveSpreadsheet(); }
+function tab_(k) { return book_().getSheetByName(TABS[k][0]); }
+function col_(k, title) { return TABS[k][1].indexOf(title) + 1; }
+function modName_(n) { const m = MOD.filter(x => x[0] === n)[0]; return m ? m[1] : ''; }
+function read_(t) { try { return JSON.parse(t) || {}; } catch (e) { return {}; } }
+function clean_(t, n) { t = String(t == null ? '' : t).slice(0, n || 1500); return /^[=+\-@\t\r]/.test(t) ? "'" + t : t; }
+function day_(d) { return d && d.getTime ? Utilities.formatDate(d, book_().getSpreadsheetTimeZone(), 'M/d/yyyy') : String(d || ''); }
+function rows_(k, w) { const h = tab_(k), n = h.getLastRow(); return n < 2 ? [] : h.getRange(2, 1, n - 1, w || TABS[k][1].length).getValues(); }
+function findWorker_(code) { const i = col_('w', 'Code') - 1; return rows_('w').findIndex(r => String(r[i]).toUpperCase() === code) + 2; }   // 1 = not found
+function code_() { const L = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', b = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, Utilities.getUuid()); let c = ''; for (let i = 0; i < 6; i++) c += L[(b[i] + 256) % 256 % L.length]; return c; }
+function invite_(name, code) { return `Hola ${String(name).split(' ')[0]}, este es su entrenamiento de Highest Roofing: ${SITE} Su código: ${code} Si necesita ayuda llame al ${PHONE}.`; }
+function add_(k, list) { if (!list.length) return; const h = tab_(k), n = h.getLastRow() + 1; if (h.getMaxRows() < n + list.length) h.insertRowsAfter(h.getMaxRows(), list.length + 200); h.getRange(n, 1, list.length, list[0].length).setValues(list); }
+function setting_(name) { const r = rows_('set').filter(x => String(x[0]) === name)[0]; return r ? String(r[1]).trim() : ''; }
+function yes_(name) { return setting_(name).toUpperCase() !== 'NO'; }
+
+/* ---------- grades: same rules as the site ---------- */
+function best_(p) { const q = (p && p.q || []).filter(x => x.ok != null && x.de); return q.length ? Math.max.apply(null, q.map(x => Math.round(100 * x.ok / x.de))) : null; }
+function passed_(p, n) { const b = best_(p); return !!(p && p.pasa) || b != null && b >= (SAFETY.indexOf(n) >= 0 ? 100 : PASS); }
+function due_(p) { const a = Math.max.apply(null, [0].concat((p && p.q || []).filter(x => x.pasa).map(x => +x.at || 0))); return a ? a + YEAR : 0; }
+function key_(p, n) { const d = due_(p); return d && Date.now() > d ? n + '-' + new Date(d).getUTCFullYear() : String(n); }
+function left_(p, n, mas) { const d = due_(p), late = d && Date.now() > d; return TRIES * (1 + (+(mas || {})[key_(p, n)] || 0)) - (p && p.q || []).filter(x => !late || x.at > d).length; }
+function locked_(p, n, mas) { const d = due_(p); return SAFETY.indexOf(n) >= 0 && (!passed_(p, n) || d && Date.now() > d) && left_(p, n, mas) <= 0; }
+
+/* ---------- menu and setup ---------- */
 function onOpen() {
-  SpreadsheetApp.getUi().createMenu('Entrenamiento')
-    .addItem('Agregar trabajador', 'agregarTrabajador')
-    .addItem('Probar el correo', 'probarCorreo')
-    .addItem('Preparar la hoja', 'configurar').addToUi();
+  SpreadsheetApp.getUi().createMenu('Training')
+    .addItem('Add a worker', 'addWorker').addItem('Refresh the dashboard', 'refresh').addSeparator()
+    .addItem('Send a test email', 'testEmail').addItem('Repair the sheet', 'setUp').addToUi();
+  if (tab_('home')) refresh();
 }
 
-function configurar() {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
-  Object.keys(HOJAS).forEach(k => {
-    let h = ss.getSheetByName(HOJAS[k][0]);
-    if (!h) {
-      h = ss.insertSheet(HOJAS[k][0]);
-      ancho_(h, HOJAS[k][1].length);
-      h.getRange(1, 1, 1, HOJAS[k][1].length).setValues([HOJAS[k][1]]).setFontWeight('bold').setBackground('#1e1e1c').setFontColor('#ffffff');
-      h.setFrozenRows(1);
-      if (k === 'j') h.getRange(2, 1, 2, 2).setValues([['Correo para avisos (separe con comas)', Session.getEffectiveUser().getEmail()], ['Avisos por correo (SI o NO)', 'SI']]);
-      if (k === 'd') h.hideSheet();
-    }
+function setUp() {
+  const ss = book_(); let fresh = !ss.getSheetByName('Data');
+  Object.keys(TABS).forEach((k, i) => {
+    let h = tab_(k); const T = TABS[k][1];
+    if (!h) h = ss.insertSheet(TABS[k][0], i);
+    if (!T.length) return;
+    if (h.getMaxColumns() < T.length) h.insertColumnsAfter(h.getMaxColumns(), T.length - h.getMaxColumns());
+    h.getRange(1, 1, 1, T.length).setValues([T]);
   });
-  actualizar_();
-  if (hoja_('t').getLastRow() < 2) alta_('Maestro', PUESTOS_[3], 'HRE-' + codigo_());
+  const S = tab_('set'), old = ss.getSheetByName('Ajustes'), was = old ? old.getRange(2, 2, 2, 1).getValues() : null;
+  if (S.getLastRow() < 2) S.getRange(2, 1, 3, 3).setValues([
+    ['Send emails to', was && was[0][0] || Session.getEffectiveUser().getEmail(), 'Who gets the emails. Separate with commas.'],
+    ['Send emails', was && String(was[1][0]).toUpperCase() === 'NO' ? 'NO' : 'YES', 'YES or NO. NO stops every email to the office.'],
+    ['Email me when someone passes a module', 'YES', 'YES or NO. You always get the important ones: locked out, reports, a worried survey, and the certificate.']]);
+  if (fresh) bringOld_();
+  if (tab_('w').getLastRow() < 2) newWorker_('Office', TEACHER, 'Both', 'HRE-' + code_());
+  rows_('w').forEach((r, i) => row_(i + 2));
+  style_(); refresh();
 }
 
-/* Pasa una hoja de la versión de diez días a la de una semana, sin tocar lo guardado */
-function actualizar_() {
-  const t = hoja_('t');
-  if (t.getRange(1, 4).getValue() !== 'Crew') {
-    t.insertColumnBefore(4);
-    t.getRange(1, 4).setValue('Crew');
-    const u = t.getLastRow();
-    if (u > 1) t.getRange(2, 4, u - 1, 1).clearDataValidations().setValues(t.getRange(2, 3, u - 1, 1).getValues().map(x => [x[0] === PUESTOS_[3] ? 'Ambos' : 'Metal']));
+/* First run only: copy people and progress from the Spanish version, then hide its tabs. Nothing is deleted */
+function bringOld_() {
+  const ss = book_(), g = n => { const h = ss.getSheetByName(n); return h && h.getLastRow() > 1 ? h.getRange(1, 1, h.getLastRow(), h.getMaxColumns()).getValues() : null; };
+  const T = g('Trabajadores'), F = g('Firmas'), D = g('Datos'), R = g('Respuestas'), A = g('Actividad'), crewOf = x => x === 'Ambos' ? 'Both' : CREWS[x] ? x : 'Shingle';
+  if (T) {
+    const H = T[0], at = (r, t) => { const i = H.indexOf(t); return i < 0 ? '' : r[i]; }, taught = {};
+    if (F) { const a = F[0].indexOf('Quién enseñó arnés y escalera'), b = F[0].indexOf('Fecha en que se enseñó'); F.slice(1).forEach(r => { if (a >= 0) taught[String(r[0])] = [r[a], r[b]]; }); }
+    T.slice(1).filter(r => String(r[0]).trim()).forEach(r => {
+      const c = String(r[0]).trim().toUpperCase(), job = Object.keys(JOBS).filter(k => JOBS[k] === at(r, 'Puesto'))[0] || 'Helper';
+      const n = newWorker_(String(at(r, 'Nombre')) === 'Maestro' ? 'Office' : at(r, 'Nombre'), job, crewOf(at(r, 'Crew')), c, at(r, 'Activo') === true), w = tab_('w'), put = (t, v) => { if (v) w.getRange(n, col_('w', t)).setValue(v); };
+      put('Started', at(r, 'Empezó')); put('Last seen', at(r, 'Última actividad'));
+      if (taught[r[0]]) { put('Ladder & harness taught in person by', taught[r[0]][0]); put('Date taught', taught[r[0]][1]); }
+    });
   }
-  if (t.getMaxColumns() >= 28 && t.getRange(1, 28).getValue() === 'Metal (horas)') t.deleteColumn(28);
-  if (t.getRange(1, 5).getValue() !== 'Plan') {
-    t.insertColumnBefore(5);
-    t.getRange(1, 5).setValue('Plan');
-    if (t.getLastRow() > 1) t.getRange(2, 5, t.getLastRow() - 1, 1).clearDataValidations().setValues(t.getRange(2, 5, t.getLastRow() - 1, 1).getValues().map(() => [PLANES_[2]]));
-  }
-  if (t.getLastRow() > 1) listas_(2, t.getLastRow() - 1);
-  const f = hoja_('f');
-  [[13, 'Firma especialidad'], [14, 'Firma metal']].forEach(x => {
-    if (f.getRange(1, x[0]).getValue() === x[1]) return;
-    f.insertColumnBefore(x[0]);
-    f.getRange(1, x[0]).setValue(x[1]);
-    if (f.getLastRow() > 1) f.getRange(2, x[0], f.getLastRow() - 1, 1).insertCheckboxes();
-  });
-  Object.keys(HOJAS).forEach(k => ancho_(hoja_(k), HOJAS[k][1].length).getRange(1, 1, 1, HOJAS[k][1].length).setValues([HOJAS[k][1]]).setFontWeight('bold').setBackground('#1e1e1c').setFontColor('#ffffff'));
-  f.hideColumns(3, 17);   // firmas por lección y hábitos: ya no se usan, pero no se borra nada
+  if (D) add_('db', D.slice(1).filter(r => modName_(+r[1])).map(r => [String(r[0]).toUpperCase(), +r[1], r[2]]));
+  if (R) add_('ans', R.slice(1).map(r => { const q = QUESTIONS[+r[3]] || ['', r[5], r[6]]; return [r[1], r[2], modName_(+r[3]), q[0], clean_(r[4]), q[1], q[2], r[7], r[8], r[0]]; }));
+  if (A) add_('log', A.slice(1).map(r => [r[0], r[1], 'Old site: ' + r[2], clean_(r[3]), clean_(r[4])]));
+  ['Trabajadores', 'Firmas', 'Actividad', 'Respuestas', 'Datos', 'Ajustes'].forEach(n => { const h = ss.getSheetByName(n); if (h) { h.setName('OLD ' + n); h.hideSheet(); } });
 }
-function listas_(fila, cuantas) {
-  [[4, CREWS_], [5, PLANES_]].forEach(x => hoja_('t').getRange(fila, x[0], cuantas, 1).setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(x[1], true).setAllowInvalid(false).build()));
-}
-/* Busca cada columna de Trabajadores por su título */
-function cols_() { const h = hoja_('t'), r = {}; h.getRange(1, 1, 1, h.getMaxColumns()).getValues()[0].forEach((x, i) => { if (x) r[x] = i + 1; }); return r; }
-function ancho_(h, n) { const m = h.getMaxColumns(); if (m < n) h.insertColumnsAfter(m, n - m); return h; }
-function lugar_(d) { return d === 28 ? 'Plan de 1 día' : d > 25 ? 'Día ' + (d - 25) : d > 20 ? SEMANA_[d - 21] : d > 13 ? 'Metal ' + (d - 13) : d > 10 ? 'Especialidad' : d; }
 
-function codigo_() {
-  const L = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', b = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, Utilities.getUuid());
-  let c = ''; for (let i = 0; i < 6; i++) c += L[(b[i] + 256) % 256 % L.length]; return c;
+function newWorker_(name, job, crew, code, active) {
+  const h = tab_('w'), n = h.getLastRow() + 1, v = TABS.w[1].map(() => ''), set = (t, x) => { v[col_('w', t) - 1] = x; };
+  name = clean_(name, 80); set('Name', name); set('Crew', crew); set('Status', 'Not started'); set('Give 3 more tries', false); set('Job', job); set('Active', active !== false); set('Code', code); set('Text to send them', job === TEACHER ? '' : invite_(name, code));
+  add_('w', [v]); lists_(n, 1); return n;
 }
-function alta_(nombre, puesto, c, crew, plan) {
-  const t = hoja_('t'), f = hoja_('f');
-  t.appendRow([c, limpio_(nombre), puesto, crew || 'Ambos', plan || PLANES_[2], true, '', '', 0].concat(HOJAS.t[1].slice(9).map(() => '')));
-  t.getRange(t.getLastRow(), 6).insertCheckboxes();
-  listas_(t.getLastRow(), 1);
-  f.appendRow([c, limpio_(nombre)]);
+function lists_(row, count) {
+  const h = tab_('w'), list = (t, L) => h.getRange(row, col_('w', t), count, 1).setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(L, true).setAllowInvalid(false).build());
+  list('Crew', Object.keys(CREWS)); list('Job', Object.keys(JOBS));
+  h.getRange(row, col_('w', 'Give 3 more tries'), count, 1).insertCheckboxes(); h.getRange(row, col_('w', 'Active'), count, 1).insertCheckboxes();
 }
-function agregarTrabajador() {
-  const ui = SpreadsheetApp.getUi(), n = ui.prompt('Nombre del trabajador', ui.ButtonSet.OK_CANCEL);
-  if (n.getSelectedButton() !== ui.Button.OK || !n.getResponseText().trim()) return;
-  const p = ui.prompt('Puesto: escriba 1, 2 o 3', '1 = Ayudante / Laborer\n2 = Instalador\n3 = Técnico de servicio y reparación', ui.ButtonSet.OK_CANCEL);
-  if (p.getSelectedButton() !== ui.Button.OK) return;
-  const k = ui.prompt('Crew: escriba 1, 2 o 3', '1 = Metal\n2 = Shingle\n3 = Ambos', ui.ButtonSet.OK_CANCEL);
-  if (k.getSelectedButton() !== ui.Button.OK) return;
-  const crew = CREWS_[Math.min(3, Math.max(1, +k.getResponseText() || 1)) - 1];
-  let plan = PLANES_[2];
-  if (crew !== 'Ambos') {
-    const l = ui.prompt('Plan: escriba 1, 2 o 3', '1 = 1 día (8 horas)\n2 = 2 días (16 horas)\n3 = Semana completa (40 horas)', ui.ButtonSet.OK_CANCEL);
-    if (l.getSelectedButton() !== ui.Button.OK) return;
-    plan = PLANES_[Math.min(3, Math.max(1, +l.getResponseText() || 1)) - 1];
-  }
-  const c = codigo_();
-  alta_(n.getResponseText().trim(), PUESTOS_[Math.min(3, Math.max(1, +p.getResponseText() || 1)) - 1], c, crew, plan);
-  ui.alert('Código de ' + n.getResponseText().trim() + ': ' + c, 'Mándele este código junto con el enlace del entrenamiento.', ui.ButtonSet.OK);
+function addWorker() {
+  const ui = SpreadsheetApp.getUi(), ask = (t, m) => { const r = ui.prompt(t, m || '', ui.ButtonSet.OK_CANCEL); return r.getSelectedButton() === ui.Button.OK ? r.getResponseText().trim() : null; };
+  const name = ask('New worker', 'First and last name. It goes on the certificate, so spell it right.'); if (!name) return;
+  const k = ask('Which crew? Type 1, 2 or 3', '1 = Metal\n2 = Shingle\n3 = Both'); if (k == null) return;
+  const j = ask('Which job? Type 1, 2 or 3', '1 = Helper\n2 = Installer\n3 = Service tech'); if (j == null) return;
+  const pick = (L, x) => L[Math.min(L.length, Math.max(1, +x || 1)) - 1], c = code_();
+  const n = newWorker_(name, pick(Object.keys(JOBS).slice(0, 3), j), pick(Object.keys(CREWS), k), c); row_(n); refresh();
+  ui.alert('Code for ' + name + ': ' + c, 'Copy and text them this:\n\n' + invite_(name, c), ui.ButtonSet.OK);
 }
-function probarCorreo() { avisar_('Prueba del entrenamiento', 'Si recibió este mensaje, los avisos funcionan.'); }
+function testEmail() { mail_('Test', 'If you got this, the training emails work.'); }
 
-/* ---- entrada desde la página ---- */
-function doGet() { return json_({ ok: true, mensaje: 'Entrenamiento del crew: funcionando' }); }
+/* Runs by itself when someone edits the sheet */
+function onEdit(e) {
+  if (!e || !e.range) return; const h = e.range.getSheet(); if (h.getName() === TABS.rep[0] || h.getName() === TABS.sur[0]) return refresh(); if (h.getName() !== TABS.w[0]) return;
+  const r1 = e.range.getRow(), r2 = r1 + e.range.getNumRows() - 1, c1 = e.range.getColumn(), c2 = c1 + e.range.getNumColumns() - 1, hit = t => { const c = col_('w', t); return c >= c1 && c <= c2; };
+  if (!['Crew', 'Give 3 more tries', 'Active', 'Job', 'Name', 'Ladder & harness taught in person by', 'Date taught', 'First day in the field'].some(hit)) return;
+  for (let n = Math.max(2, r1); n <= Math.min(r2, h.getLastRow()); n++) {
+    if (hit('Give 3 more tries') && h.getRange(n, col_('w', 'Give 3 more tries')).getValue() === true) moreTries_(n);
+    if (hit('Name')) { const v = h.getRange(n, 1, 1, TABS.w[1].length).getValues()[0], c = v[col_('w', 'Code') - 1]; if (c && v[col_('w', 'Job') - 1] !== TEACHER) h.getRange(n, col_('w', 'Text to send them')).setValue(invite_(v[0], c)); }
+    row_(n);
+  }
+  refresh();
+}
+function moreTries_(n) {
+  const h = tab_('w'), v = h.getRange(n, 1, 1, TABS.w[1].length).getValues()[0], c = String(v[col_('w', 'Code') - 1]), D = data_(c), me = D[0] || {}, L = SAFETY.filter(m => locked_(D[m], m, me.mas));
+  h.getRange(n, col_('w', 'Give 3 more tries')).setValue(false);
+  if (!L.length) { book_().toast(v[0] + ' is not locked out of any exam.'); return; }
+  me.mas = me.mas || {}; L.forEach(m => { const k = key_(D[m], m); me.mas[k] = (+me.mas[k] || 0) + 1; }); save_(c, 0, me);
+  add_('log', L.map(m => [new Date(), v[0], modName_(m), 'Office gave 3 more tries', '']));
+  book_().toast('3 more tries for ' + v[0] + ': ' + L.map(modName_).join(' and ') + '. They tap "Ya me dieron más intentos" on their phone.');
+}
+
+/* ---------- saved data ---------- */
+function data_(c) { const r = {}; rows_('db').forEach(x => { if (String(x[0]) === c) r[x[1]] = read_(x[2]); }); return r; }
+function save_(c, n, o) { const i = rows_('db', 2).findIndex(x => String(x[0]) === c && +x[1] === n), t = JSON.stringify(o); if (t.length > 48000) throw Error('Too much data'); if (i >= 0) tab_('db').getRange(i + 2, 3).setValue(t); else add_('db', [[c, n, t]]); }
+/* Joins what the phone has with what the sheet has. Nothing is lost if they use two devices */
+function join_(a, b) {
+  const all = k => { const s = {}; (a[k] || []).concat(b[k] || []).forEach(x => { s[x] = x; }); return Object.keys(s).map(x => s[x]); }, q = (a.q || []).slice(), max = k => Math.max(+a[k] || 0, +b[k] || 0), ra = a.resp, rb = b.resp, o = Object.assign({}, a, b);
+  (b.q || []).forEach(x => { const i = q.findIndex(y => y.at === x.at); if (i < 0) q.push(x); else if (x.ok != null) q[i] = x; }); q.sort((x, y) => x.at - y.at);
+  o.q = q.slice(-60); o.sec = max('sec'); o.op = Math.min(+a.op || 9e15, +b.op || 9e15); if (o.op === 9e15) delete o.op;
+  if (a.j != null || b.j != null) o.j = max('j');
+  if (a.jp || b.jp) o.jp = [0, 1].map(i => { const x = (a.jp || [])[i], y = (b.jp || [])[i]; return x == null ? y == null ? null : y : y == null ? x : Math.max(x, y); });
+  if (a.vis || b.vis) o.vis = all('vis'); if (a.campo || b.campo) o.campo = all('campo');
+  if (a.vio || b.vio) { o.vio = Object.assign({}, a.vio); Object.keys(b.vio || {}).forEach(k => { o.vio[k] = Math.max(+o.vio[k] || 0, +b.vio[k] || 0); }); }
+  if (a.vid || b.vid) o.vid = Object.assign({}, a.vid, b.vid);
+  if (a.caso != null) o.caso = a.caso; if (a.casoOk || b.casoOk) o.casoOk = 1; if (a.lec || b.lec) o.lec = true; if (a.pasa || b.pasa) o.pasa = true;
+  const r = rb && (!ra || (+rb.at || 0) >= (+ra.at || 0)) ? rb : ra; if (r) o.resp = r; return o;
+}
+
+/* Recalculates one worker's row from the saved data */
+function row_(n, D) {
+  const h = tab_('w'), T = TABS.w[1], v = h.getRange(n, 1, 1, T.length).getValues()[0], g = t => v[col_('w', t) - 1], c = String(g('Code')); if (!c) return null;
+  D = D || data_(c); const me = D[0] || {}, L = CREWS[g('Crew')] || CREWS.Shingle, X = L.map(m => best_(D[m])).filter(x => x != null), ok = L.filter(m => passed_(D[m], m)).length, lock = SAFETY.filter(m => locked_(D[m], m, me.mas)), late = SAFETY.filter(m => { const d = due_(D[m]); return d && Date.now() > d; });
+  const started = L.some(m => D[m] && (D[m].op || D[m].sec)), st = g('Active') !== true ? 'Off' : lock.length ? 'Locked out' : ok === L.length ? late.length ? 'Refresher due' : 'Finished' : started ? 'In progress' : 'Not started';
+  h.getRange(n, 3, 1, 3 + MOD.length).setValues([[st, ok + ' of ' + L.length, X.length ? Math.round(X.reduce((a, b) => a + b) / X.length) / 100 : ''].concat(MOD.map(m => { const b = best_(D[m[0]]); return L.indexOf(m[0]) < 0 ? '–' : b == null ? D[m[0]] && (D[m[0]].op || D[m[0]].sec) ? 'Started' : '' : b / 100; }))]);
+  const d = m => { const x = due_(D[m]); return x ? new Date(x) : ''; };
+  h.getRange(n, col_('w', 'Ladder refresher due'), 1, 3).setValues([[d(2), d(3), Math.round(Object.keys(D).reduce((a, k) => a + (+D[k].sec || 0), 0) / 60)]]);
+  return { status: st, passed: ok, of: L.length, lock: lock, late: late, me: me, D: D, v: v, L: L };
+}
+
+/* ---------- what the site calls ---------- */
+function doGet() { return json_({ ok: true, message: SCHOOL + ': running' }); }
 function doPost(e) {
   let o; try { o = JSON.parse(e.postData.contents); } catch (x) { return json_({ ok: false, error: 'Mensaje no válido' }); }
-  const cache = CacheService.getScriptCache(), malos = +(cache.get('malos') || 0);
-  if (malos > 60) return json_({ ok: false, error: 'Demasiados intentos. Espere unos minutos.' });
-  const c = String(o.c || '').trim().toUpperCase().slice(0, 16), n = c ? fila_('t', c) : 0;
-  if (!n) { cache.put('malos', String(malos + 1), 600); return json_({ ok: false, error: 'No encontramos ese código. Revíselo o llame a la oficina.' }); }
-  const T = cols_(), f = hoja_('t').getRange(n, 1, 1, hoja_('t').getMaxColumns()).getValues()[0], ver = t => T[t] ? f[T[t] - 1] : '';
-  const w = { T: T, nombre: String(ver('Nombre')), puesto: ver('Puesto'), crew: CREWS_.indexOf(ver('Crew')) < 0 ? 'Shingle' : ver('Crew'), plan: PLANES_.indexOf(ver('Plan')) < 0 ? PLANES_[2] : ver('Plan'), activo: ver('Activo'), empezo: ver('Empezó'), hechas: +(ver('Lecciones aprobadas') || ver('Días aprobados')) || 0 };
-  if (w.activo !== true) return json_({ ok: false, error: 'Este código ya no está activo. Llame a la oficina.' });
-  if (o.a === 'entrar') return json_({ ok: true, nombre: w.nombre, puesto: w.puesto, crew: w.crew, plan: w.plan, maestro: w.puesto === PUESTOS_[3], dias: datos_(c), firmas: firmas_(c) });
-  if (o.a === 'guardar') return guardar_(o, c, n, w);
+  const cache = CacheService.getScriptCache(), bad = +(cache.get('bad') || 0); if (bad > 60) return json_({ ok: false, error: 'Demasiados intentos. Espere unos minutos.' });
+  if (!tab_('db')) return json_({ ok: false, error: 'La oficina está actualizando la página. Intente en unos minutos.' });
+  const c = String(o.c || '').trim().toUpperCase().slice(0, 16), n = c ? findWorker_(c) : 1;
+  if (n < 2) { cache.put('bad', String(bad + 1), 600); return json_({ ok: false, error: 'No encontramos ese código. Revíselo o llame a la oficina.' }); }
+  const v = tab_('w').getRange(n, 1, 1, TABS.w[1].length).getValues()[0], g = t => v[col_('w', t) - 1], w = { n: n, c: c, name: String(g('Name')), crew: CREWS[g('Crew')] ? g('Crew') : 'Shingle', teacher: g('Job') === TEACHER, started: g('Started'), by: g('Ladder & harness taught in person by'), on: g('Date taught'), job: g('Job') };
+  if (g('Active') !== true) return json_({ ok: false, error: 'Este código ya no está activo. Llame a la oficina.' });
+  if (o.a === 'entrar') { const D = data_(c), me = D[0] || {}; delete D[0]; return json_(Object.assign(person_(w, me), { ok: true, nombre: w.name, puesto: JOBS[w.job] || '', maestro: w.teacher, dias: D })); }
+  if (o.a === 'guardar') return store_(o, w);
+  if (o.a === 'cert') return cert_(o, w);
   return json_({ ok: false, error: 'Mensaje no válido' });
 }
+function person_(w, me) { return { crew: w.crew === 'Both' ? 'Ambos' : w.crew, mas: me.mas || {}, enc: me.enc || {}, fot: me.fot || {}, firmas: String(w.by || '').trim() ? { caidas: { n: String(w.by), f: day_(w.on) } } : {} }; }
 
-function guardar_(o, c, n, w) {
-  const d = Math.floor(+o.d); if (!((d >= 1 && d <= 15) || (d >= 21 && d <= 28)) || !o.p || typeof o.p !== 'object') return json_({ ok: false, error: 'Lección no válida' });
+function store_(o, w) {
+  const d = Math.floor(+o.d), mod = d > 0 && modName_(d);
+  if (d > 15 || d >= 11 && d <= 13) return json_({ ok: true, firmas: {} });   // parts of the old site that no longer count
+  if (d && (!mod || !o.p || typeof o.p !== 'object')) return json_({ ok: false, error: 'Módulo no válido' });
   const lock = LockService.getScriptLock(); if (!lock.tryLock(20000)) return json_({ ok: false, error: 'Ocupado' });
-  let avisos = [];
+  const mails = [], bell = (s, t) => { if (!w.teacher) mails.push([s, t]); }; let me = {};
   try {
-    const H = hoja_('d'), nd = filaDatos_(c, d), viejo = nd ? leer_(H.getRange(nd, 3).getValue()) : {};
-    const p = unir_(viejo, o.p), txt = JSON.stringify(p);
-    if (txt.length > 45000) return json_({ ok: false, error: 'Demasiados datos' });
-    if (nd) H.getRange(nd, 3).setValue(txt); else H.appendRow([c, d, txt]);
-    const t = hoja_('t'), ahora = new Date(), q = p.q || [], hechos = q.filter(x => x.ok != null), mejor = hechos.reduce((m, x) => Math.max(m, x.ok), 0), de = hechos.length ? hechos[0].de : 0;
-    const T = w.T, pon = (titulo, v) => T[titulo] ? t.getRange(n, T[titulo]).setValue(v) : null;
-    pon('Última actividad', ahora); if (!w.empezo) pon('Empezó', ahora);
-    if (d > 20) {
-      pon(lugar_(d) + ' (horas)', Math.min(8, Math.max(0, +p.h || 0)));
-      if (d < 26) pon('Total de 40 horas', SEMANA_.reduce((a, x) => a + (T[x + ' (horas)'] ? +t.getRange(n, T[x + ' (horas)']).getValue() || 0 : 0), 0));
-    } else {
-      const cel = pon(d > 13 ? 'Metal ' + (d - 13) : d > 10 ? 'Especialidad' : 'Lección ' + d, p.pasa ? `Aprobado ${mejor}/${de} · ${q.length} int. · ${min_(p.sec)}` : hechos.length ? `Va ${mejor}/${de} · ${q.length} int. · ${min_(p.sec)}` : `Leyendo · ${min_(p.sec)}`);
-      if (cel) cel.setBackground(p.pasa ? '#dff1e6' : hechos.length > 2 ? '#fae3dd' : '#f8ecd3');
-      if (p.pasa && !viejo.pasa) pon('Lecciones aprobadas', w.hechas + 1);
+    const now = new Date(), D = data_(w.c), h = tab_('w'), put = (t, x) => h.getRange(w.n, col_('w', t)).setValue(x); me = D[0] || {}; let big = false, meSaved = JSON.stringify(me);
+    const before = D[d] || {}, wasLocked = SAFETY.filter(m => locked_(D[m], m, me.mas));
+    put('Last seen', now); if (!w.started) { put('Started', now); big = true; }
+    if (d) { D[d] = join_(before, o.p); save_(w.c, d, D[d]); }
+    /* Every movement, once each: a phone that lost signal may send the same ones again */
+    const dv = String(o.dv || 'x').slice(0, 20), seen = (me.u = me.u || {})[dv] || 0, act = (Array.isArray(o.act) ? o.act : []).filter(x => x && +x.at > seen).slice(0, 400);
+    if (act.length) {
+      add_('log', act.map(x => [new Date(Math.min(+x.at, +now)), w.name, modName_(+x.n), clean_(x.q, 200), clean_(x.d, 400)]));
+      me.u[dv] = Math.max.apply(null, act.map(x => +x.at));
+      act.filter(x => x.rep).forEach(x => { const r = x.rep; big = true; add_('rep', [[new Date(Math.min(+x.at, +now)), w.name, clean_(r.k, 60), clean_(r.x), clean_(r.don, 300), false, '']]); tab_('rep').getRange(tab_('rep').getLastRow(), 6).insertCheckboxes(); bell(`${w.name} sent a report`, `${r.k}:\n"${String(r.x).slice(0, 1000)}"\n\nWhere they were: ${r.don}`); });
+      act.filter(x => x.enc && [1, 3, 5].indexOf(+x.enc.d) >= 0 && x.enc.r).forEach(x => {
+        const s = x.enc, A = Object.keys(SURVEY).filter(k => k in s.r); big = true; (me.enc = me.enc || {})[s.d] = { at: +x.at, bad: s.bad ? 1 : 0 };
+        add_('sur', A.map(k => [new Date(Math.min(+x.at, +now)), w.name, 'Day ' + s.d, SURVEY[k], clean_(s.r[k], 800) || '(left blank)', (s.reds || []).indexOf(k) >= 0 ? 'YES' : '']));
+        if (s.bad) bell(`Call ${w.name}: day ${s.d} survey`, `Something is not right. ${w.name} answered:\n\n` + A.map(k => `${SURVEY[k]}: ${s.r[k] || '(left blank)'}`).join('\n'));
+      });
+      if (!w.teacher) missed_(act.filter(x => x.id));
     }
-    if (p.resp && p.resp.t && (!viejo.resp || viejo.resp.t !== p.resp.t)) {
-      const R = hoja_('r'), txtR = limpio_(p.resp.t), nr = filaDe_('r', c, d, 4);
-      if (nr) { R.getRange(nr, 2).setValue(ahora); R.getRange(nr, 5).setValue(txtR); }
-      else R.appendRow([c, ahora, w.nombre, d, txtR].concat(GUIA_[d] || ['', ''], ['', '']));
+    if (o.fot && typeof o.fot === 'object') me.fot = { que: +o.fot.que || undefined, mal: +o.fot.mal || undefined };
+    if (JSON.stringify(me) !== meSaved) save_(w.c, 0, me); D[0] = me;
+    if (d) {
+      const p = D[d], b = best_(p), was = passed_(before, d), is = passed_(p, d), done = x => (x.q || []).filter(y => y.ok != null), miss = done(p).filter(x => !x.pasa).length, last = done(p).slice(-1)[0], list = last && last.fallo && last.fallo.length ? '\n\nWhat they missed last time:\n- ' + last.fallo.join('\n- ') : '';
+      if (p.resp && p.resp.t && (!before.resp || before.resp.t !== p.resp.t)) {
+        const q = QUESTIONS[d] || ['', '', ''], i = rows_('ans').findIndex(r => String(r[9]) === w.c && r[2] === mod);
+        if (i >= 0) { tab_('ans').getRange(i + 2, 1).setValue(now); tab_('ans').getRange(i + 2, 5).setValue(clean_(p.resp.t)); } else add_('ans', [[now, w.name, mod, q[0], clean_(p.resp.t), q[1], q[2], '', '', w.c]]);
+      }
+      const s = row_(w.n, D), nowLocked = s.lock.filter(m => wasLocked.indexOf(m) < 0);
+      if (is && !was) { big = true; if (s.passed === s.of) bell(`${w.name} finished the training`, `${w.name} passed all ${s.of} modules. The certificate comes in its own email.\n\nBefore the first roof: someone has to teach the ladder and the harness in person. Write who and when in the Workers tab.`); else if (yes_('Email me when someone passes a module')) bell(`${w.name} passed ${mod}: ${b}%`, `${w.name} (${w.crew} crew) passed ${mod} with ${b}%.\nTries: ${done(p).length}\nModules passed: ${s.passed} of ${s.of}`); }
+      if (nowLocked.length) { big = true; bell(`${w.name} is locked out of ${nowLocked.map(modName_).join(' and ')}`, `${w.name} used all the tries on a safety exam and cannot go on.\n\n1. Go over it with them in person.\n2. In the Workers tab, check the box "Give 3 more tries" on their row.${list}`); }
+      else if (!is && SAFETY.indexOf(d) < 0 && miss >= 3 && done(before).filter(x => !x.pasa).length < 3) bell(`${w.name} needs help with ${mod}`, `${w.name} has not passed ${mod} after ${miss} tries. Best so far: ${b}%.${list}`);
     }
-    const u = hechos[hechos.length - 1], ev = (Array.isArray(o.e) ? o.e : []).slice(0, 40);
-    if (ev.length) {
-      const filas = ev.map(x => [new Date(Math.min(+x.at || +ahora, +ahora)), w.nombre, lugar_(d), limpio_(x.t), /examen:/.test(String(x.t)) && u ? limpio_(detalle_(u)) : '']), A = hoja_('a');
-      A.getRange(A.getLastRow() + 1, 1, filas.length, 5).setValues(filas);
-    }
-    const antes = (viejo.q || []).filter(x => x.ok != null && !x.pasa).length, malos = hechos.filter(x => !x.pasa).length;
-    const cual = d > 13 ? 'Metal ' + (d - 13) : d > 10 ? 'la especialidad' : 'la lección ' + d;
-    if (w.puesto !== PUESTOS_[3]) {
-      if (p.pasa && !viejo.pasa) avisos.push([d === 10 ? `${w.nombre} pasó el examen final` : `${w.nombre} pasó ${cual}`, `${w.nombre} (${w.puesto}, crew: ${w.crew}) pasó ${cual} con ${mejor} de ${de}, en ${q.length} intento(s).\nTiempo en la página: ${min_(p.sec)}.\n${p.resp && p.resp.t ? '\nCon sus palabras:\n“' + String(p.resp.t).slice(0, 1200) + '”\n' : ''}${d === 3 ? '\nAnote en la pestaña Firmas quién le enseñó el arnés y la escalera, y la fecha. OSHA pide guardar ese registro firmado: fírmelo en el certificado impreso.' : ''}`]);
-      else if (!p.pasa && antes < 3 && malos >= 3) avisos.push([`${w.nombre} necesita ayuda con ${cual}`, `${w.nombre} no ha pasado el examen de ${cual} en ${malos} intentos.\n\nLo que falló la última vez:\n- ${(u.fallo || []).join('\n- ')}`]);
-    }
-  } finally { lock.releaseLock(); }
-  avisos.forEach(a => avisar_(a[0], a[1]));
-  return json_({ ok: true, firmas: firmas_(c) });
+    if (big) try { refresh(); } catch (x) { console.error(x); }
+  } catch (x) { console.error(x); return json_({ ok: false, error: 'No se pudo guardar' }); }
+  finally { SpreadsheetApp.flush(); lock.releaseLock(); }
+  mails.forEach(m => mail_(m[0], m[1]));
+  return json_(Object.assign({ ok: true }, person_(w, me)));
+}
+function missed_(A) {
+  if (!A.length) return; const h = tab_('mis'), R = rows_('mis');
+  A.forEach(x => {
+    const id = String(x.id).slice(0, 20); let i = R.findIndex(r => String(r[6]) === id); if (i < 0) { i = R.length; R.push([modName_(+x.m), clean_(x.qt, 400), 0, 0, 0, '', "'" + id, '{}']); }
+    const r = R[i], c = read_(r[7]); r[2] = +r[2] + 1; if (!x.b) { r[3] = +r[3] + 1; const s = String(x.s || '').slice(0, 200); c[s] = (c[s] || 0) + 1; }
+    r[4] = r[3] / r[2]; r[7] = JSON.stringify(c); r[5] = clean_(Object.keys(c).sort((a, b) => c[b] - c[a])[0] || ''); r[6] = "'" + id;
+  });
+  R.forEach(r => { r[1] = clean_(String(r[1]).replace(/^'/, '')); r[5] = clean_(String(r[5]).replace(/^'/, '')); r[6] = "'" + String(r[6]).replace(/^'/, ''); });
+  R.sort((a, b) => b[4] - a[4] || b[3] - a[3]); if (h.getMaxRows() < R.length + 1) h.insertRowsAfter(h.getMaxRows(), R.length + 100); h.getRange(2, 1, R.length, 8).setValues(R);
 }
 
-function detalle_(u) { return [min_(u.dur) + ' de examen', min_(u.leyo) + ' de lección antes', u.fuera ? 'salió de la página ' + u.fuera + ' vez/veces' : '', u.tiempo ? 'se acabó el tiempo' : '', u.fallo && u.fallo.length ? 'Falló: ' + u.fallo.join(' | ') : ''].filter(Boolean).join('. '); }
-function unir_(a, b) {
-  const q = (a.q || []).slice(); (b.q || []).forEach(x => { const i = q.findIndex(y => y.at === x.at); if (i < 0) q.push(x); else if (x.ok != null) q[i] = x; });
-  q.sort((x, y) => x.at - y.at);
-  const ra = a.resp || null, rb = b.resp || null;
-  return Object.assign({}, a, b, { resp: rb && (!ra || (+rb.at || 0) >= (+ra.at || 0)) ? rb : ra, q: q.slice(-40), sec: Math.max(+a.sec || 0, +b.sec || 0), j: b.j == null ? a.j : Math.max(+a.j || 0, +b.j || 0), caso: a.caso == null ? b.caso : a.caso, pasa: !!(a.pasa || b.pasa) }, a.b || b.b ? { b: b.b || a.b } : {});
+/* The certificate: one copy to the office, and to the worker's email if they ask */
+function cert_(o, w) {
+  const D = data_(w.c), me = D[0] || {}, L = CREWS[w.crew], pdf = String(o.pdf || ''); if (!w.teacher && !L.every(m => passed_(D[m], m))) return json_({ ok: false, error: 'Todavía faltan módulos por aprobar.' });
+  if (pdf.length > 2.5e6 || pdf.slice(0, 5) !== 'JVBER') return json_({ ok: false, error: 'No se pudo leer el certificado.' });
+  const no = clean_(o.num, 30), to = String(o.correo || '').trim(), file = Utilities.newBlob(Utilities.base64Decode(pdf), 'application/pdf', `Certificate ${w.name.replace(/[^\wÀ-ÿ ]/g, '')}.pdf`), opt = { attachments: [file], name: SCHOOL };
+  if (to) {
+    const k = 'cert' + w.c, cache = CacheService.getScriptCache(), n = +(cache.get(k) || 0); if (!/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(to) || to.length > 120) return json_({ ok: false, error: 'Revise el correo.' }); if (n >= 4) return json_({ ok: false, error: 'Ya se mandó varias veces. Intente más tarde.' }); cache.put(k, String(n + 1), 21600);
+    MailApp.sendEmail(to, `Su certificado: ${COURSE}`, `Felicidades, ${w.name}.\n\nAquí está su certificado de ${COURSE}, de ${SCHOOL}. Guárdelo.\n\nHighest Roofing & Exteriors\n${PHONE}`, opt);
+    add_('log', [[new Date(), w.name, '', 'Emailed certificate to', clean_(to)]]); return json_({ ok: true });
+  }
+  if (w.teacher || me.cert === no) return json_({ ok: true });
+  me.cert = no; save_(w.c, 0, me); tab_('w').getRange(w.n, col_('w', 'Certificate')).setValue(no); add_('log', [[new Date(), w.name, '', 'Certificate issued', no]]);
+  mail_(`Certificate for ${w.name}`, `${w.name} finished ${COURSE}. The certificate is attached. Number: ${no}\n\nPrint it, and have whoever teaches the ladder and harness in person sign and date the line at the bottom.`, opt); return json_({ ok: true });
 }
-function min_(s) { s = Math.round(+s || 0); return s < 60 ? s + ' seg' : Math.round(s / 60) + ' min'; }
-function limpio_(t) { t = String(t == null ? '' : t).slice(0, 1500); return /^[=+\-@\t]/.test(t) ? "'" + t : t; }
-function leer_(t) { try { return JSON.parse(t) || {}; } catch (e) { return {}; } }
-function fila_(k, c) { const h = hoja_(k), u = h.getLastRow(); if (u < 2) return 0; const v = h.getRange(2, 1, u - 1, 1).getValues(); for (let i = 0; i < v.length; i++) if (String(v[i][0]).toUpperCase() === c) return i + 2; return 0; }
-function filaDatos_(c, d) { const h = hoja_('d'), u = h.getLastRow(); if (u < 2) return 0; const v = h.getRange(2, 1, u - 1, 2).getValues(); for (let i = 0; i < v.length; i++) if (String(v[i][0]) === c && +v[i][1] === d) return i + 2; return 0; }
-function filaDe_(k, c, d, col) { const h = hoja_(k), u = h.getLastRow(); if (u < 2) return 0; const v = h.getRange(2, 1, u - 1, col).getValues(); for (let i = 0; i < v.length; i++) if (String(v[i][0]) === c && +v[i][col - 1] === d) return i + 2; return 0; }
-function datos_(c) { const h = hoja_('d'), u = h.getLastRow(), r = {}; if (u < 2) return r; h.getRange(2, 1, u - 1, 3).getValues().forEach(x => { if (String(x[0]) === c) r[x[1]] = leer_(x[2]); }); return r; }
-function firmas_(c) {   // quién enseñó protección contra caídas: el único registro que se firma
-  const n = fila_('f', c), h = hoja_('f'), k = HOJAS.f[1].indexOf('Quién enseñó arnés y escalera') + 1;
-  if (!n || h.getMaxColumns() < k + 1) return {};
-  const v = h.getRange(n, k, 1, 2).getValues()[0], q = String(v[0] || '').trim();
-  return q ? { caidas: { n: q, f: v[1] && v[1].getTime ? Utilities.formatDate(v[1], Session.getScriptTimeZone(), 'M/d/yyyy') : String(v[1] || '') } } : {};
-}
-function avisar_(asunto, texto) {
-  const v = hoja_('j').getRange(2, 2, 2, 1).getValues(), para = String(v[0][0]).trim();
-  if (!para || String(v[1][0]).trim().toUpperCase() === 'NO') return;
-  try { MailApp.sendEmail(para, 'Entrenamiento: ' + asunto, texto + '\n\n' + SpreadsheetApp.getActiveSpreadsheet().getUrl()); } catch (e) { console.error(e); }
-}
+function mail_(subject, text, opt) { const to = setting_('Send emails to'); if (!to || !yes_('Send emails')) return; try { MailApp.sendEmail(to, 'Training: ' + subject, text + '\n\nOpen the tracker: ' + book_().getUrl(), opt || { name: SCHOOL }); } catch (e) { console.error(e); } }
 function json_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
+
+/* ---------- dashboard ---------- */
+function refresh() {
+  const h = tab_('home'), now = new Date(), all = {}; if (!h) return;
+  rows_('db').forEach(x => { (all[String(x[0])] = all[String(x[0])] || {})[x[1]] = read_(x[2]); });
+  const P = rows_('w').map((r, i) => ({ r: r, n: i + 2, g: t => r[col_('w', t) - 1] })).filter(p => p.g('Code') && p.g('Active') === true && p.g('Job') !== TEACHER).map(p => Object.assign(p, row_(p.n, all[String(p.g('Code'))] || {})));
+  const N = [], day = 864e5, num = s => P.filter(p => p.status === s).length;
+  P.forEach(p => {
+    const w = p.g('Name'), f = p.g('First day in the field'), seen = p.g('Last seen'), enc = p.me.enc || {}, taught = String(p.g('Ladder & harness taught in person by')).trim();
+    if (p.lock.length) N.push([w, 'Locked out: ' + p.lock.map(modName_).join(' and '), 'Go over it in person, then check "Give 3 more tries" in Workers.', 1]);
+    if ((p.status === 'Finished' || f && f.getTime && f <= now) && !(taught && p.g('Date taught'))) N.push([w, 'No record of ladder and harness training', 'Teach both in person before the first roof. Write who and when in Workers.', 1]);
+    if (p.late.length) N.push([w, 'Yearly refresher due: ' + p.late.map(modName_).join(' and '), 'Text them the site link. It shows on their home page.', 0]);
+    if (f && f.getTime) { const k = Math.floor((now - f) / day) + 1, d = [5, 3, 1].filter(x => k >= x && !enc[x])[0]; if (d && k < 21) N.push([w, 'Day ' + d + ' survey not answered', 'Text them: ' + SITE + '#semana-' + d, 0]); }
+    if (p.status === 'Finished' && !(f && f.getTime)) N.push([w, 'Finished. No field start date yet', 'Write "First day in the field" in Workers, so the surveys show here on time.', 0]);
+    if (p.status === 'In progress' && seen && seen.getTime && now - seen > 3 * day) N.push([w, 'Has not opened the training in ' + Math.floor((now - seen) / day) + ' days', 'Give them a call.', 0]);
+  });
+  const call = {}; rows_('sur').forEach(r => { if (r[5] === 'YES') call[r[1] + '|' + r[2]] = r; });
+  Object.keys(call).forEach(k => N.push([call[k][1], call[k][2] + ' survey: something is not right', 'Call them. Then change YES to DONE in First-Week Survey.', 1]));
+  const rep = rows_('rep').filter(r => r[0] && r[5] !== true).length; if (rep) N.unshift([rep + (rep === 1 ? ' report' : ' reports'), 'From workers, not marked done', 'Read them in Reports and check Done.', 0]);
+  N.sort((a, b) => b[3] - a[3]);
+  h.getRange(1, 1, h.getMaxRows(), h.getMaxColumns()).clear().clearDataValidations(); h.getRange(1, 1, h.getMaxRows(), h.getMaxColumns()).setFontFamily('Barlow').setFontSize(11).setFontColor(C.dark).setVerticalAlignment('middle').setBackground('#ffffff');
+  const head = (r, t) => h.getRange(r, 2, 1, t.length).setValues([t]).setBackground(C.dark).setFontColor('#ffffff').setFontWeight('bold'), title = (r, t) => h.getRange(r, 2).setValue(t).setFontFamily('Barlow Condensed').setFontSize(20).setFontWeight('bold');
+  h.getRange(1, 1, 2, 7).setBackground(C.dark).setFontColor('#ffffff'); h.getRange(1, 2).setValue(SCHOOL).setFontFamily('Barlow Condensed').setFontSize(28).setFontWeight('bold'); h.getRange(2, 2).setValue(COURSE + '. Updated ' + Utilities.formatDate(now, book_().getSpreadsheetTimeZone(), "MMM d, h:mm a")).setFontColor('#e9e5dd');
+  h.getRange(3, 1, 1, 7).setBackground(C.gold);
+  h.getRange(5, 2, 1, 5).setValues([[P.length, num('Not started'), num('In progress'), num('Finished') + num('Refresher due'), P.filter(p => N.some(x => x[0] === p.g('Name') && x[3])).length]]).setFontFamily('Barlow Condensed').setFontSize(34).setFontWeight('bold').setHorizontalAlignment('left').setBackground(C.cream);
+  h.getRange(6, 2, 1, 5).setValues([['Active workers', 'Not started', 'In progress', 'Finished', 'Need you now']]).setFontColor(C.mute).setBackground(C.cream);
+  if (P.some(p => N.some(x => x[0] === p.g('Name') && x[3]))) h.getRange(5, 6).setFontColor(C.red);
+  let r = 8; title(r++, 'Needs your attention');
+  if (N.length) { head(r++, ['Who', 'What', '', 'What to do', '']); N.forEach(x => { h.getRange(r, 2, 1, 5).setValues([[x[0], x[1], '', x[2], '']]).setBorder(false, false, true, false, false, false, C.line, SpreadsheetApp.BorderStyle.SOLID).setWrap(false); h.getRange(r, 2).setFontWeight('bold'); if (x[3]) h.getRange(r, 1).setBackground(C.red); r++; }); } else h.getRange(r++, 2).setValue('Nothing right now.').setFontColor(C.mute);
+  r++; title(r++, 'Progress'); head(r++, ['Name', 'Crew', 'Modules passed', 'Average', 'Last seen']);
+  if (!P.length) h.getRange(r, 2).setValue('No workers yet. Use the menu Training > Add a worker.').setFontColor(C.mute);
+  P.forEach(p => { h.getRange(r, 2, 1, 5).setValues([[p.g('Name'), p.g('Crew'), `=SPARKLINE(${p.passed},{"charttype","bar";"max",${p.of};"color1","${C.green}";"empty","zero"})`, '', p.g('Last seen')]]).setBorder(false, false, true, false, false, false, C.line, SpreadsheetApp.BorderStyle.SOLID); const X = p.L.map(m => best_(p.D[m])).filter(x => x != null); h.getRange(r, 5).setValue(X.length ? Math.round(X.reduce((a, b) => a + b) / X.length) / 100 : '').setNumberFormat('0%').setHorizontalAlignment('left'); h.getRange(r, 6).setNumberFormat('mmm d, h:mm am/pm').setHorizontalAlignment('left'); h.getRange(r, 2).setFontWeight('bold'); r++; });
+}
+
+/* ---------- how the tabs look ---------- */
+function style_() {
+  const ss = book_(), rule = () => SpreadsheetApp.newConditionalFormatRule(), wide = (h, L) => L.forEach((x, i) => { if (x) h.setColumnWidth(i + 1, x); });
+  Object.keys(TABS).forEach(k => {
+    const h = tab_(k), T = TABS[k][1]; if (!T.length) return; const n = T.length;
+    h.getRange(1, 1, h.getMaxRows(), h.getMaxColumns()).setFontFamily('Barlow').setFontSize(11).setVerticalAlignment('middle');
+    h.getRange(1, 1, 1, n).setFontWeight('bold').setBackground(C.dark).setFontColor('#ffffff').setWrap(true).setVerticalAlignment('middle'); h.setRowHeight(1, 46); h.setFrozenRows(1);
+    if (h.getMaxColumns() > n) h.deleteColumns(n + 1, h.getMaxColumns() - n);
+  });
+  const H = tab_('home'); if (H.getMaxColumns() > 7) H.deleteColumns(8, H.getMaxColumns() - 7); H.setHiddenGridlines(true); wide(H, [18, 210, 190, 190, 330, 190, 18]); H.setTabColor(C.gold); H.setRowHeight(1, 54); H.setRowHeight(3, 6); H.setRowHeight(5, 56);
+  const w = tab_('w'), m = w.getMaxRows() - 1, m1 = W1.length + 1, A = w.getRange(2, m1, m, MOD.length), a = 'F2', id = t => col_('w', t);
+  w.setFrozenColumns(1); w.setTabColor(C.dark); A.setNumberFormat('0%').setHorizontalAlignment('center').setFontWeight('bold'); w.getRange(2, 4, m, 2).setNumberFormat('0%').setHorizontalAlignment('center'); w.getRange(2, 4, m, 1).setNumberFormat('@');
+  wide(w, [190, 80, 110, 74, 78].concat(MOD.map(() => 92), [92, 180, 92, 100, 100, 100, 92, 140, 140, 130, 120, 64, 100, 330, 240])); w.setRowHeight(1, 64);
+  w.getRange(1, id('Give 3 more tries'), 1, 4).setBackground(C.gold).setFontColor(C.dark);   // the columns the office fills in
+  ['Date taught', 'First day in the field', 'Ladder refresher due', 'Harness refresher due'].forEach(t => w.getRange(2, id(t), m, 1).setNumberFormat('m/d/yyyy').setHorizontalAlignment('center'));
+  ['Date taught', 'First day in the field'].forEach(t => w.getRange(2, id(t), m, 1).setDataValidation(SpreadsheetApp.newDataValidation().requireDate().setAllowInvalid(false).setHelpText('Double-click to pick a date.').build()));
+  ['Started', 'Last seen'].forEach(t => w.getRange(2, id(t), m, 1).setNumberFormat('mmm d, h:mm am/pm').setHorizontalAlignment('left'));
+  const safe = w.getRange(2, m1 + 1, m, 2), st = w.getRange(2, 3, m, 1), due = w.getRange(2, id('Ladder refresher due'), m, 2), color = (r, f, bg, fg) => rule().whenFormulaSatisfied(f).setBackground(bg).setFontColor(fg).setRanges([r]).build(), text = (x, bg, fg) => rule().whenTextEqualTo(x).setBackground(bg).setFontColor(fg).setRanges([st]).build();
+  w.setConditionalFormatRules([color(safe, '=AND(ISNUMBER(G2),G2<1)', C.red, '#ffffff'), color(A, `=${a}="–"`, '#e9e6e0', '#a8a39a'), color(A, `=${a}="Started"`, C.cream, C.mute), color(A, `=AND(ISNUMBER(${a}),${a}>=0.895)`, C.green, '#ffffff'), color(A, `=AND(ISNUMBER(${a}),${a}>=0.795)`, C.yellow, '#4a3600'), color(A, `=ISNUMBER(${a})`, C.red, '#ffffff'),
+    text('Locked out', C.red, '#ffffff'), text('Finished', C.green, '#ffffff'), text('Refresher due', C.yellow, '#4a3600'), text('In progress', C.cream, C.dark), text('Off', '#e9e6e0', '#a8a39a'), color(due, `=AND(ISNUMBER(${w.getRange(2, id('Ladder refresher due')).getA1Notation()}),${w.getRange(2, id('Ladder refresher due')).getA1Notation()}<TODAY())`, C.red, '#ffffff')]);
+  const when = k => tab_(k).getRange(2, 1, tab_(k).getMaxRows() - 1, 1).setNumberFormat('mmm d, h:mm am/pm').setHorizontalAlignment('left'), wrap = (k, c) => tab_(k).getRange(2, c, tab_(k).getMaxRows() - 1, 1).setWrap(true); ['rep', 'sur', 'ans', 'log'].forEach(when);
+  wide(tab_('rep'), [140, 180, 170, 420, 320, 60, 280]); wrap('rep', 4); wrap('rep', 5); wide(tab_('sur'), [140, 180, 70, 280, 420, 110]); wrap('sur', 5);
+  const s = tab_('sur'), sr = s.getRange(2, 1, s.getMaxRows() - 1, 6); s.getRange(2, 6, s.getMaxRows() - 1, 1).setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(['YES', 'DONE'], true).build()); s.setConditionalFormatRules([color(sr, '=$F2="YES"', C.red, '#ffffff')]);
+  const q = tab_('mis'), qr = q.getRange(2, 5, q.getMaxRows() - 1, 1); wide(q, [170, 460, 80, 80, 90, 380]); wrap('mis', 2); wrap('mis', 6); qr.setNumberFormat('0%'); q.getRange(2, 3, q.getMaxRows() - 1, 3).setHorizontalAlignment('center'); q.hideColumns(7, 2); q.setConditionalFormatRules([color(qr, '=AND(ISNUMBER(E2),$C2>=3,E2>=0.5)', C.red, '#ffffff'), color(qr, '=AND(ISNUMBER(E2),$C2>=3,E2>=0.25)', C.yellow, '#4a3600')]);
+  wide(tab_('ans'), [140, 180, 150, 260, 420, 280, 240, 90, 240]); [4, 5, 6, 7].forEach(c => wrap('ans', c)); tab_('ans').hideColumns(10);
+  wide(tab_('log'), [140, 180, 170, 230, 620]); wide(tab_('set'), [290, 330, 560]); tab_('set').getRange(2, 2, 3, 1).setBackground(C.cream);
+  tab_('set').getRange(3, 2, 2, 1).setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(['YES', 'NO'], true).setAllowInvalid(false).build());
+  tab_('db').hideSheet(); ss.setActiveSheet(H);
+}
