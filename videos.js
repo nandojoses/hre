@@ -52,3 +52,5 @@ dia:{id:"FVO0u-g0IaM",por:"Roofing First Person",de:0,a:925,t:"Un techo completo
   [492,"El pipe boot va sobre los shingles de abajo. ¿Qué sigue?",["Los shingles de arriba tapan la parte alta de la base","Llenar todo de caulk","Dejarlo a la vista"],"La parte alta queda tapada. La parte de abajo queda encima."],
   [826,"Va a poner el ridge vent. ¿Qué tiene que haber debajo?",["Un hueco abierto para que salga el aire","Dos capas de underlayment","Un shingle entero"],"Sin hueco no hay ventilación."]]}
 };
+/* Video de bienvenida en la página de inicio. Ponga aquí el id del video de YouTube (puede ser "no listado"). Vacío = no sale */
+const BIENVENIDA={id:"",quien:"Fernando"};
