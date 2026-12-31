@@ -1,27 +1,29 @@
 /* Certificado: se dibuja aquí mismo y se baja como PDF o foto */
 const ESCUELA={nombre:'Highest Roofing Academy',curso:'Roofing Basics 101',es:'Bases de techos 101'};
 const CERT=(()=>{
- const W=2200,H=1700,f=(p,s,t='Barlow Condensed')=>`${p} ${s}px '${t}','Arial Narrow',Arial,sans-serif`;
+ const W=2200,H=1700,ORO='#c69048',NEGRO='#000',GRIS='#545454',f=(p,s)=>`${p} ${s}px Montserrat,Arial,sans-serif`;   // colores y letra de la guía de marca
  const foto=s=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=s});
- const shingles=(c,y,filas,alto)=>{const C=['#c8904b','#b98140','#d7a05e','#a87334'];for(let r=0;r<filas;r++)for(let k=-1;k<16;k++){c.fillStyle=C[(k*3+r*5+20)%4];c.fillRect(k*150+(r%2?75:0)+3,y+r*alto+3,144,alto-5)}};
- const cabe=(c,t,s,max,p='700')=>{do{c.font=f(p,s);if(c.measureText(t).width<=max)break;s-=4}while(s>40);return s};
+ const cabe=(c,t,s,max,p)=>{do{c.font=f(p,s);if(c.measureText(t).width<=max)break;s-=2}while(s>30);return s};
  async function dibuja(d){
-  try{await Promise.all(["700 90px 'Barlow Condensed'","500 40px Barlow","700 40px Barlow"].map(x=>document.fonts.load(x)))}catch(e){}
-  const v=document.createElement('canvas');v.width=W;v.height=H;const c=v.getContext('2d'),T=(t,x,y,font,col='#1d1c1a',al='center')=>{c.font=font;c.fillStyle=col;c.textAlign=al;c.fillText(t,x,y)};
-  c.fillStyle='#fff';c.fillRect(0,0,W,H);c.fillStyle='#4d4842';c.fillRect(0,0,W,186);shingles(c,0,3,62);c.fillStyle='#4d4842';c.fillRect(0,H-124,W,124);shingles(c,H-124,2,62);
-  c.fillStyle='#fff';c.beginPath();c.arc(W/2,214,176,0,7);c.fill();c.lineWidth=8;c.strokeStyle='#1d1c1a';c.beginPath();c.arc(W/2,214,160,0,7);c.stroke();
-  try{c.drawImage(await foto('img/logomark.png'),W/2-122,86,244,244)}catch(e){}
-  T(ESCUELA.nombre,W/2,470,f(700,64));T('CERTIFICADO DE FINALIZACIÓN',W/2,590,f(700,112));T('Certificate of Completion',W/2,648,f(500,42,'Barlow'),'#5b5750');
-  T('Se otorga a',W/2,748,f(500,42,'Barlow'),'#5b5750');const s=cabe(c,d.nombre,170,1800);T(d.nombre,W/2,905,f(700,s),'#a5301c');
-  c.fillStyle='#c8904b';c.fillRect(W/2-420,938,840,8);
-  T(`por aprobar todos los exámenes de ${ESCUELA.curso}`,W/2,1024,f(700,46,'Barlow'));
-  T(`${d.modulos} módulos para el crew de ${d.crew}, incluidos escaleras y protección contra caídas con 100%`,W/2,1084,f(500,38,'Barlow'),'#38352f');
-  [['Fecha',d.fecha],['Promedio',d.promedio+'%'],['Número',d.numero]].forEach(([a,b],i)=>{const x=470+i*630;T(b,x,1220,f(700,cabe(c,b,64,560)));T(a,x,1264,f(500,32,'Barlow'),'#5b5750')});
-  c.fillStyle='#1d1c1a';c.fillRect(250,1424,1100,4);c.fillRect(1450,1424,500,4);
-  if(d.caidas){T(d.caidas.n,800,1408,f(700,50));T(d.caidas.f,1700,1408,f(700,50))}
-  T('Quien le enseñó en persona la escalera y el arnés: nombre y firma',800,1470,f(500,30,'Barlow'),'#5b5750');T('Fecha',1700,1470,f(500,30,'Barlow'),'#5b5750');
-  T('Highest Roofing & Exteriors · Harrisonburg, Virginia · (540) 560-9727',W/2,1540,f(500,30,'Barlow'),'#5b5750');
-  if(d.muestra){c.save();c.translate(W/2,H/2);c.rotate(-.42);c.globalAlpha=.16;T('MUESTRA',0,130,f(700,520),'#a5301c');c.restore()}
+  try{await Promise.all([500,600,700,800].map(x=>document.fonts.load(x+' 40px Montserrat')))}catch(e){}
+  const v=document.createElement('canvas');v.width=W;v.height=H;const c=v.getContext('2d'),X=790,A=W-X-150;
+  const T=(t,x,y,p,s,col=NEGRO,al='left',sep=0)=>{c.font=f(p,s);c.fillStyle=col;c.textAlign=al;if('letterSpacing' in c)c.letterSpacing=sep+'px';c.fillText(t,x,y);if('letterSpacing' in c)c.letterSpacing='0px'};
+  const banda=(x1,x2,col)=>{c.fillStyle=col;c.beginPath();c.moveTo(x1+230,0);c.lineTo(x2+230,0);c.lineTo(x2,H);c.lineTo(x1,H);c.fill()};   // todo con la misma inclinación
+  c.fillStyle='#fff';c.fillRect(0,0,W,H);c.fillStyle=NEGRO;c.fillRect(0,0,450,H);banda(200,430,NEGRO);banda(430,462,ORO);banda(478,486,'#a6a6a6');
+  try{const i=await foto('img/logomark-dark.png');c.drawImage(i,104,96,330,330*i.height/i.width)}catch(e){}
+  T('Highest',110,520,800,62,'#fff');T('Roofing',110,592,800,62,'#fff');T('Academy',110,664,800,62,ORO);
+  T('Número',110,1498,500,27,'#a6a6a6');T(d.numero,110,1540,700,cabe(c,d.numero,34,285,700),'#fff');
+  T('CERTIFICADO',X,262,800,124,NEGRO,'left',-2);T('de finalización',X,346,600,62,ORO);T('Certificate of Completion',X,400,500,32,GRIS);
+  T('Se otorga a',X,566,500,38,GRIS);const s=cabe(c,d.nombre,132,A,800);T(d.nombre,X,714,800,s,NEGRO,'left',-1);
+  for(let i=0;i<3;i++){c.fillStyle=ORO;c.beginPath();const x=X+i*62;c.moveTo(x+14,762);c.lineTo(x+64,762);c.lineTo(x+50,790);c.lineTo(x,790);c.fill()}
+  T(`Aprobó todos los exámenes de ${ESCUELA.curso}`,X,886,700,42);
+  T(`${d.modulos} módulos para el crew de ${d.crew}.`,X,948,500,34,GRIS);T('Escaleras y protección contra caídas, aprobadas con 100%.',X,998,500,34,GRIS);
+  [['Fecha',d.fecha,X,760],['Promedio',d.promedio+'%',X+830,360]].forEach(([a,b,x,m])=>{c.fillStyle='#d9d9d9';c.fillRect(x,1092,m,3);T(a,x,1146,500,28,GRIS);T(b,x,1204,700,cabe(c,b,46,m,700))});
+  c.fillStyle=NEGRO;c.fillRect(X,1424,760,3);c.fillRect(X+830,1424,360,3);
+  if(d.caidas){T(d.caidas.n,X,1404,700,cabe(c,d.caidas.n,42,760,700));T(d.caidas.f,X+830,1404,700,cabe(c,d.caidas.f,42,360,700))}
+  T('Le enseñó en persona la escalera y el arnés',X,1468,600,26,GRIS);T('Nombre y firma',X,1504,500,24,'#737373');T('Fecha',X+830,1468,600,26,GRIS);
+  T('Highest Roofing & Exteriors  |  Harrisonburg, Virginia  |  (540) 560-9727',X,1608,500,25,'#737373');
+  if(d.muestra){c.save();c.translate(X+640,H/2+30);c.rotate(-.42);c.globalAlpha=.1;T('MUESTRA',0,110,800,290,NEGRO,'center');c.restore()}
   return v;
  }
  const blob=(v,t,q)=>new Promise(o=>v.toBlob(o,t,q));

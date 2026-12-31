@@ -32,7 +32,7 @@ const QUESTIONS = {   // the open questions: [question, good sign, red flag]
   10: ['Tear-off day is done and the crew wants to leave. What has to happen first?', 'Magnet over yard, driveway and walks; cleans plants and gutters; empties tarps into the trailer; doors, cars and walks clear. Roof is covered.', 'A quick look, or leaves nails and trash for tomorrow.']
 };
 const SURVEY = { how: 'How is it going', taught: 'Was taught ladder and harness in person', safe: 'Felt safe working', learned: 'What they did and learned', unclear: 'What was not clear', explain: 'Someone explains the work', words: 'Word or tool they did not know', missing: 'What the training was missing', next: 'Wants to learn next', hard: 'Hardest part', change: 'What they would change' };
-const C = { dark: '#1d1c1a', gold: '#c8904b', cream: '#fbf0df', soft: '#f4f3f0', green: '#2f9358', yellow: '#ffdf7a', red: '#c23b23', line: '#dedad3', mute: '#5b5750' };
+const C = { dark: '#1d1c1a', gold: '#c69048', cream: '#fbf0df', soft: '#f4f3f0', green: '#2f9358', yellow: '#ffdf7a', red: '#c23b23', line: '#dedad3', mute: '#5b5750' };
 
 /* ---------- small helpers ---------- */
 function book_() { return SpreadsheetApp.getActiveSpreadsheet(); }
@@ -297,11 +297,11 @@ function refresh() {
   Object.keys(call).forEach(k => N.push([call[k][1], call[k][2] + ' survey: something is not right', 'Call them. Then change YES to DONE in First-Week Survey.', 1]));
   const rep = rows_('rep').filter(r => r[0] && r[5] !== true).length; if (rep) N.unshift([rep + (rep === 1 ? ' report' : ' reports'), 'From workers, not marked done', 'Read them in Reports and check Done.', 0]);
   N.sort((a, b) => b[3] - a[3]);
-  h.getRange(1, 1, h.getMaxRows(), h.getMaxColumns()).clear().clearDataValidations(); h.getRange(1, 1, h.getMaxRows(), h.getMaxColumns()).setFontFamily('Barlow').setFontSize(11).setFontColor(C.dark).setVerticalAlignment('middle').setBackground('#ffffff');
-  const head = (r, t) => h.getRange(r, 2, 1, t.length).setValues([t]).setBackground(C.dark).setFontColor('#ffffff').setFontWeight('bold'), title = (r, t) => h.getRange(r, 2).setValue(t).setFontFamily('Barlow Condensed').setFontSize(20).setFontWeight('bold');
-  h.getRange(1, 1, 2, 7).setBackground(C.dark).setFontColor('#ffffff'); h.getRange(1, 2).setValue(SCHOOL).setFontFamily('Barlow Condensed').setFontSize(28).setFontWeight('bold'); h.getRange(2, 2).setValue(COURSE + '. Updated ' + Utilities.formatDate(now, book_().getSpreadsheetTimeZone(), "MMM d, h:mm a")).setFontColor('#e9e5dd');
+  h.getRange(1, 1, h.getMaxRows(), h.getMaxColumns()).clear().clearDataValidations(); h.getRange(1, 1, h.getMaxRows(), h.getMaxColumns()).setFontFamily('Montserrat').setFontSize(10).setFontColor(C.dark).setVerticalAlignment('middle').setBackground('#ffffff');
+  const head = (r, t) => h.getRange(r, 2, 1, t.length).setValues([t]).setBackground(C.dark).setFontColor('#ffffff').setFontWeight('bold'), title = (r, t) => h.getRange(r, 2).setValue(t).setFontFamily('Montserrat').setFontSize(15).setFontWeight('bold');
+  h.getRange(1, 1, 2, 7).setBackground(C.dark).setFontColor('#ffffff'); h.getRange(1, 2).setValue(SCHOOL).setFontFamily('Montserrat').setFontSize(21).setFontWeight('bold'); h.getRange(2, 2).setValue(COURSE + '. Updated ' + Utilities.formatDate(now, book_().getSpreadsheetTimeZone(), "MMM d, h:mm a")).setFontColor('#e9e5dd');
   h.getRange(3, 1, 1, 7).setBackground(C.gold);
-  h.getRange(5, 2, 1, 5).setValues([[P.length, num('Not started'), num('In progress'), num('Finished') + num('Refresher due'), P.filter(p => N.some(x => x[0] === p.g('Name') && x[3])).length]]).setFontFamily('Barlow Condensed').setFontSize(34).setFontWeight('bold').setHorizontalAlignment('left').setBackground(C.cream);
+  h.getRange(5, 2, 1, 5).setValues([[P.length, num('Not started'), num('In progress'), num('Finished') + num('Refresher due'), P.filter(p => N.some(x => x[0] === p.g('Name') && x[3])).length]]).setFontFamily('Montserrat').setFontSize(26).setFontWeight('bold').setHorizontalAlignment('left').setBackground(C.cream);
   h.getRange(6, 2, 1, 5).setValues([['Active workers', 'Not started', 'In progress', 'Finished', 'Need you now']]).setFontColor(C.mute).setBackground(C.cream);
   if (P.some(p => N.some(x => x[0] === p.g('Name') && x[3]))) h.getRange(5, 6).setFontColor(C.red);
   let r = 8; title(r++, 'Needs your attention');
@@ -319,11 +319,11 @@ function style_() {
   const ss = book_(), rule = () => SpreadsheetApp.newConditionalFormatRule(), wide = (h, L) => L.forEach((x, i) => { if (x) h.setColumnWidth(i + 1, x); });
   Object.keys(TABS).forEach(k => {
     const h = tab_(k), T = TABS[k][1]; if (!T.length) return; const n = T.length;
-    h.getRange(1, 1, h.getMaxRows(), h.getMaxColumns()).setFontFamily('Barlow').setFontSize(11).setVerticalAlignment('middle');
+    h.getRange(1, 1, h.getMaxRows(), h.getMaxColumns()).setFontFamily('Montserrat').setFontSize(10).setVerticalAlignment('middle');
     h.getRange(1, 1, 1, n).setFontWeight('bold').setBackground(C.dark).setFontColor('#ffffff').setWrap(true).setVerticalAlignment('middle'); h.setRowHeight(1, 46); h.setFrozenRows(1);
     if (h.getMaxColumns() > n) h.deleteColumns(n + 1, h.getMaxColumns() - n);
   });
-  const H = tab_('home'); if (H.getMaxColumns() > 7) H.deleteColumns(8, H.getMaxColumns() - 7); H.setHiddenGridlines(true); wide(H, [18, 210, 190, 190, 330, 190, 18]); H.setTabColor(C.gold); H.setRowHeight(1, 54); H.setRowHeight(3, 6); H.setRowHeight(5, 56);
+  const H = tab_('home'); if (H.getMaxColumns() > 7) H.deleteColumns(8, H.getMaxColumns() - 7); H.setHiddenGridlines(true); wide(H, [18, 220, 200, 200, 350, 190, 18]); H.setTabColor(C.gold); H.setRowHeight(1, 54); H.setRowHeight(3, 6); H.setRowHeight(5, 56);
   const w = tab_('w'), m = w.getMaxRows() - 1, m1 = W1.length + 1, A = w.getRange(2, m1, m, MOD.length), a = 'F2', id = t => col_('w', t);
   w.setFrozenColumns(1); w.setTabColor(C.dark); A.setNumberFormat('0%').setHorizontalAlignment('center').setFontWeight('bold'); w.getRange(2, 4, m, 2).setNumberFormat('0%').setHorizontalAlignment('center'); w.getRange(2, 4, m, 1).setNumberFormat('@');
   wide(w, [190, 80, 110, 74, 78].concat(MOD.map(() => 92), [92, 180, 92, 100, 100, 100, 92, 140, 140, 130, 120, 64, 100, 110, 330, 240])); w.setRowHeight(1, 64);
