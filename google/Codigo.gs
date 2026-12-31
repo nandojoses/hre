@@ -291,9 +291,12 @@ function refresh() {
   if (P.some(p => N.some(x => x[0] === p.g('Name') && x[3]))) h.getRange(5, 6).setFontColor(C.red);
   let r = 8; title(r++, 'Needs your attention');
   if (N.length) { head(r++, ['Who', 'What', '', 'What to do', '']); N.forEach(x => { h.getRange(r, 2, 1, 5).setValues([[x[0], x[1], '', x[2], '']]).setBorder(false, false, true, false, false, false, C.line, SpreadsheetApp.BorderStyle.SOLID).setWrap(false); h.getRange(r, 2).setFontWeight('bold'); if (x[3]) h.getRange(r, 1).setBackground(C.red); r++; }); } else h.getRange(r++, 2).setValue('Nothing right now.').setFontColor(C.mute);
-  r++; title(r++, 'Progress'); head(r++, ['Name', 'Crew', 'Modules passed', 'Average', 'Last seen']);
+  r++; title(r++, 'Progress'); head(r++, ['Name', 'Crew', 'Modules passed', '', 'Last seen']);
   if (!P.length) h.getRange(r, 2).setValue('No workers yet. Use the menu Training > Add a worker.').setFontColor(C.mute);
-  P.forEach(p => { h.getRange(r, 2, 1, 5).setValues([[p.g('Name'), p.g('Crew'), `=SPARKLINE(${p.passed},{"charttype","bar";"max",${p.of};"color1","${C.green}";"empty","zero"})`, '', p.g('Last seen')]]).setBorder(false, false, true, false, false, false, C.line, SpreadsheetApp.BorderStyle.SOLID); const X = p.L.map(m => best_(p.D[m])).filter(x => x != null); h.getRange(r, 5).setValue(X.length ? Math.round(X.reduce((a, b) => a + b) / X.length) / 100 : '').setNumberFormat('0%').setHorizontalAlignment('left'); h.getRange(r, 6).setNumberFormat('mmm d, h:mm am/pm').setHorizontalAlignment('left'); h.getRange(r, 2).setFontWeight('bold'); r++; });
+  P.forEach(p => {
+    h.getRange(r, 4).setNumberFormat('@'); h.getRange(r, 6).setNumberFormat('mmm d, h:mm am/pm').setHorizontalAlignment('left'); h.getRange(r, 2).setFontWeight('bold');
+    h.getRange(r, 2, 1, 5).setValues([[p.g('Name'), p.g('Crew'), p.passed + ' of ' + p.of, p.passed ? `=SPARKLINE(${p.passed},{"charttype","bar";"max",${p.of};"color1","${C.green}"})` : '', p.g('Last seen')]]).setBorder(false, false, true, false, false, false, C.line, SpreadsheetApp.BorderStyle.SOLID); r++;
+  });
 }
 
 /* ---------- how the tabs look ---------- */
